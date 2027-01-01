@@ -63,3 +63,6 @@ Kullanıcının ikinci tasarım isteği doğrultusunda aşağıdaki değişiklik
 
 ### GitHub Pages denge güncellemesi
 12–1000 metre ve 12–54 sıra korunur. 5–29 tuzak bulunur. İki ardışık kalkansız tuzak gücü tüketir. Momentum yatırımı görsel Aura seviyesine aktarılır. Her beş bölümde gösterge çekici, her beş Aura yükseltmesinde kıvılcım sayısı değişir. Cam altı işaretler kaldırılır.
+
+### Kanatlar
+Aura yerine sapta kristal kanatlar görünür. Bölüm 5 ve katlarında renk ve biçim, her beş kart yükseltmesinde süsleme değişir. Eski Aura seviyeleri korunur.

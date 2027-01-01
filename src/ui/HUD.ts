@@ -1,3 +1,4 @@
+import { wingDesign } from '../config/wings'
 import { en as t } from '../i18n/en'
 import { icon, coin } from './icons'
 import { hammerArt, hammerCollection } from './HammerCollection'
@@ -18,7 +19,7 @@ import {
   type RoundResult,
 } from '../core/GameState'
 
-const keys: UpgradeKey[] = ['power', 'income', 'aura']
+const keys: UpgradeKey[] = ['power', 'income', 'wings']
 const format = (n: number) => n.toLocaleString('en-US', n >= 1000000 ? { notation: 'compact' } : {})
 const get = (s: string) => document.querySelector<HTMLElement>(s)!
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
@@ -125,7 +126,7 @@ export class HUD {
           stat(save, key) + (price !== null ? ' → ' + stat(upgrade(save, key, true), key) : '')
         return `<div class="upgrade ${key}">
         <button data-action="${key}" ${attribute}>
-          ${icon(key)}<span class="name">${t[key]} <small>${t.lv}${save[`${key}Level`]}</small></span>
+          ${key === 'wings' ? wingArt(save) : icon(key)}<span class="name">${t[key]} <small>${t.lv}${save[`${key}Level`]}</small></span>
           <span class="stat">${value}</span>
           ${progress(upgradeStep(save[`${key}Level`]), 'class="steps"')}
           <strong>${price === null ? t.max : coin + format(price)}</strong>
@@ -276,7 +277,7 @@ export class HUD {
   guide() {
     this.menu(
       t.guide,
-      `<p>${t.swipe} ${t.signals}</p><p>${t.evolveHint}</p><p>${t.auraGuide}</p>
+      `<p>${t.swipe} ${t.signals}</p><p>${t.evolveHint}</p><p>${t.wingsGuide}</p>
       <div class="row gold">★ ${t.laneBonus}<span>+${balance.goldLaneReward} HC</span></div>
       <div class="row trap">☠ ${t.trap}<span>−${balance.trapPenalty} ${t.power}</span></div>
       <div class="row charge">ϟ ${t.charge}<span>+${balance.chargePower} ${t.power}</span></div>
@@ -427,4 +428,15 @@ export class HUD {
       ).onfinish = () => piece.remove()
     }
   }
+}
+
+function wingArt(save: SaveData) {
+  const { feathers, color, trim } = wingDesign(save.currentWorldLevel, save.wingsLevel)
+  const fan = feathers.map(points =>
+    `<polygon points="${points.map(p => p.join(',')).join(' ')}" fill="${color}" stroke="${trim}" stroke-width=".07"/>`
+  ).join('')
+  return `<svg viewBox="-1.7 -1.7 3.4 3.4" aria-hidden="true">
+    <g transform="scale(1 -1)">${fan}</g><g transform="scale(-1 -1)">${fan}</g>
+    <path d="M0 -.44L.33 0 0 .48 -.33 0Z" fill="#ffed76" stroke="#692253" stroke-width=".08"/>
+  </svg>`
 }

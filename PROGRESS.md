@@ -107,3 +107,6 @@ Gerçek iOS Safari ve Android Chrome üzerinde dokunma, ses kilidi, bellek ve 30
 
 ### GitHub Pages sürümü
 20fc8e3 üzerine uyarlama tamamlandı. 400 orta şerit denemesi, yönlendirmeli reklamsız kampanya, eski Momentum kayıtlarının Aura seviyesine aktarılması ve 12 test dosyası geçti. Üretim derlemesi ve /hammerfall/ yolunda Chromium WebGL dokunma testi başarılı. Fiziksel telefon denenmedi.
+
+### Kanatlar
+Üretim önizlemesinde 360×740 Chromium WebGL ile 1, 5 ve 10. bölümlerde üç farklı kanat ve dokunarak 6→7 yükseltmesi doğrulandı. npm test ve npm run build geçti. Fiziksel cihaz denenmedi.

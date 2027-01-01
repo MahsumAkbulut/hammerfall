@@ -604,7 +604,7 @@ section {
   --light: #5ceeb0;
   --dark: #149979;
 }
-.aura {
+.wings {
   --light: #54e5ed;
   --dark: #6044da;
 }
@@ -1053,8 +1053,8 @@ input {
   }
 }
 @media (max-width: 430px) {
-  .aura .name { font-size: min(.86rem, 3.36vw) }
+  .wings .name { font-size: min(.86rem, 3.36vw) }
 }
 @media (min-width: 631px) and (orientation: landscape), (min-width: 811px) {
-  .aura .name { font-size: .78rem }
+  .wings .name { font-size: .78rem }
 }

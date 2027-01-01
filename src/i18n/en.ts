@@ -1,7 +1,7 @@
 export const en = {
   power: 'Power',
   income: 'Income',
-  aura: 'Aura',
+  wings: 'Wings',
   smash: 'Tap to start',
   level: 'Level',
   lv: 'Lv.',
@@ -36,7 +36,7 @@ export const en = {
   language: 'Language',
   english: 'English',
   finalStretch: '3 to go!',
-  auraGuide: 'Aura changes your hammer trail and sparks every 5 upgrades. It only affects appearance.',
+  wingsGuide: 'Wings change every 5 stages. Upgrade them for longer feathers and new trim every 5 upgrades. Wings are cosmetic.',
   error: 'Enable WebGL 2 to play Hammer Fall.',
   hammer: 'Hammer',
   collection: 'Hammer collection',

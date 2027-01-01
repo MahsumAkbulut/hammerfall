@@ -221,7 +221,7 @@ export class Game {
         this.ready()
       }
     }
-    if (action === 'income' || action === 'power' || action === 'aura') {
+    if (action === 'income' || action === 'power' || action === 'wings') {
       const price = cost(this.save, action)
       if (price !== null && price > this.save.coins) this.hud.shortfall(action, price - this.save.coins)
       else this.buy(upgrade(this.save, action))
@@ -236,7 +236,7 @@ export class Game {
         ? 'power'
         : next.incomeLevel !== this.save.incomeLevel
           ? 'income'
-          : 'aura'
+          : 'wings'
     const tier = tierIndex(next.powerLevel)
     const evolved = tier !== tierIndex(this.save.powerLevel)
     this.commit(next)

@@ -16,10 +16,10 @@ export function incomePercent(level: number) {
 }
 
 export function stats(save: SaveData) {
-  const { power, aura } = balance
+  const { power, wings } = balance
   return {
     power: statValue(save.powerLevel, power),
     income: incomePercent(save.incomeLevel) / 100,
-    aura: (aura.start + (save.auraLevel - 1) * aura.step) / 100,
+    wings: (wings.start + (save.wingsLevel - 1) * wings.step) / 100,
   }
 }

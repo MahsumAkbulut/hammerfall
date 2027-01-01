@@ -1,3 +1,4 @@
+import { createWings } from './Wings'
 import { planFlip, sampleFlip } from './Flip'
 import { Energy } from './Energy'
 import {
@@ -77,6 +78,7 @@ export class SceneManager {
     key.position.set(-4, 7, 5)
     const rim = new DirectionalLight(0xffd68f, 2.6)
     rim.position.set(2, 4, -5)
+    this.scene.add(this.wings)
     this.scene.add(this.hammer, new HemisphereLight(0xfff6ff, 0xbb99e0, 1.9), key, rim)
     this.ripple.rotation.x = -Math.PI / 2
     this.scene.add(this.energy.mesh, this.ripple, this.podium)
@@ -115,9 +117,10 @@ export class SceneManager {
     this.course.setSpacing(Math.max(BOX_SPACING, height * 0.53) * (1 + (0.9 - interval) * 0.32))
   }
 
-  private aura = 0
+  private wings = createWings(1, 1)
+  private wingKey = '0-1'
+
   reset(save: SaveData, arriving = false) {
-    this.aura = Math.round(stats(save).aura * 100)
     this.arrival = arriving && !reduced.matches ? 0.56 : 0
     this.dirty = true
     this.shake = 0
@@ -127,6 +130,15 @@ export class SceneManager {
       this.hammer = createHammer(tier)
       this.scene.add(this.hammer)
       this.tier = tier
+    }
+    const wingKey = tierIndex(save.currentWorldLevel) + '-' + save.wingsLevel
+    if (this.wingKey !== wingKey) {
+      this.wings.removeFromParent()
+      this.wings.geometry.dispose()
+      this.wings.material.dispose()
+      this.wings = createWings(save.currentWorldLevel, save.wingsLevel)
+      this.scene.add(this.wings)
+      this.wingKey = wingKey
     }
     if (this.low !== save.lowGraphics) {
       this.low = save.lowGraphics
@@ -338,6 +350,10 @@ export class SceneManager {
     this.hammer.scale.setScalar(scale)
     this.hammer.rotation.set(0.04, yaw, turn, 'YXZ')
     this.hammer.position.set(x, y, z)
+    this.wings.visible = !this.transformation
+    this.wings.position.copy(this.hammer.position)
+    this.wings.rotation.copy(this.hammer.rotation)
+    this.wings.scale.copy(this.hammer.scale)
     const transformation = this.transformation
     if (transformation?.update(dt, reduced.matches)) {
       this.hammer = transformation.next
@@ -364,7 +380,7 @@ export class SceneManager {
     )
     this.course.update(dt, depth, this.low || reduced.matches)
     if (motion) this.energy.update(this.hammer.position, this.time, impactColor(this.tier),
-      this.aura, speed, arc, this.ripple.position, this.shake, this.low, reduced.matches)
+      speed, arc, this.ripple.position, this.shake, this.low, reduced.matches)
     scrollLandscape(descent + arriving * 0.84, speed)
     this.renderer.render(this.scene, this.camera)
   }

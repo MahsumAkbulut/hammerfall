@@ -3,7 +3,7 @@ const worldCount = 100
 export const balance = {
   power: { start: 30, step: 12, milestone: 3 },
   incomePercent: { start: 100, step: 20, milestone: 10 },
-  aura: { start: 4, step: 4, levels: 25 },
+  wings: { start: 4, step: 4, levels: 25 },
   durability: { start: 10, step: 2 },
   reward: { start: 3, step: 0.5 },
   checkpointRewards: [10, 20, 35],
@@ -33,7 +33,7 @@ export const balance = {
   upgrades: {
     power: { baseCost: 35, growth: 1.19 },
     income: { baseCost: 45, growth: 1.21 },
-    aura: { baseCost: 55, growth: 1.23 },
+    wings: { baseCost: 55, growth: 1.23 },
   },
 } as const
 
@@ -42,5 +42,5 @@ export type UpgradeKey = keyof typeof balance.upgrades
 export const limits = {
   power: 100,
   income: 100,
-  aura: balance.aura.levels,
+  wings: balance.wings.levels,
 } as const

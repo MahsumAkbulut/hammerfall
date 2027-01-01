@@ -70,7 +70,7 @@ test('legacy investments, partial records and checkpoint receipts survive repeat
       highestUnlockedWorldLevel: 100, currentWorldLevel: 100, bestDepthByLevel: { 100: 9 } })
     const service = new SaveService({ getItem: () => raw, setItem: (_, data) => raw = data })
     const save = service.load()
-    assert.equal(save.auraLevel, level)
+    assert.equal(save.wingsLevel, level)
     assert.equal(save.coins, 6789)
     assert.equal(save.bestDepthByLevel[100], 500)
     assert.deepEqual(save.claimedCheckpointIds, ['100:1'])
@@ -85,19 +85,19 @@ test('energy uses one fixed buffer across long falls, low graphics and reduced m
   const pos = new Vector3()
   for (let frame = 0; frame < 12000; frame++) {
     pos.y -= 0.2
-    energy.update(pos, frame / 60, 0xffffff, 100, 1, 1, pos, 1, false, false)
+    energy.update(pos, frame / 60, 0xffffff, 1, 1, pos, 1, false, false)
     assert.equal(energy.mesh.instanceMatrix, buffer)
     assert.ok(energy.mesh.count > 0 && energy.mesh.count <= buffer.count)
   }
   energy.reset()
-  energy.update(pos, 201, 0xffffff, 0, 1, 1, pos, 1, true, true)
+  energy.update(pos, 201, 0xffffff, 1, 1, pos, 1, true, true)
   assert.equal(energy.mesh.visible, false)
 })
 
-test('saved Momentum upgrades become cosmetic Aura without reducing glass costs', () => {
+test('saved Momentum upgrades become cosmetic Wings without reducing glass costs', () => {
   const service = new SaveService({ getItem: () => JSON.stringify({version: 2, momentumLevel: 25}) })
   const save = service.load()
-  assert.equal(save.auraLevel, 25)
+  assert.equal(save.wingsLevel, 25)
   const path = Array(12).fill('coins')
   assert.deepEqual(resolvePath(save, 30, path), resolvePath(defaultSave(), 30, path))
 })
