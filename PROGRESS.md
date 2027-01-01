@@ -88,3 +88,9 @@ Yerel oyun çalışıyor. Ana kaynak HAMMER_FALL_GAME_DESIGN.md dosyasının 324
 ## Açık işler
 
 Gerçek iOS Safari ve Android Chrome üzerinde dokunma, ses kilidi, bellek ve 30/60 FPS hedefleri ölçülecek. SDK erişimi ve yayın koşulları doğrulandıktan sonra platforma özel adaptörler değerlendirilecek. Yerel sürümde hesap açılışı, yayın veya ödeme entegrasyonu yapılmadı.
+
+## GitHub Pages
+
+- GitHub Pages yayın kaynağı GitHub Actions olarak doğrulandı. Vite derleme ve önizleme yolu `/hammerfall/`, geliştirme yolu `/` olarak ayarlandı.
+- `main` dalında test ve derleme başarılı olursa iş akışı `dist` klasörünü yayımlar. Canlı yayın ilk çalıştırmadan sonra doğrulanacak.
+- Node 24.22.3 ile `npm ci`, `npm test` (57/57) ve `npm run build` başarılı. `npm run preview` üzerinden `/hammerfall/` altında sunulan 11 dosyanın içeriği derleme çıktısıyla birebir eşleşti.
