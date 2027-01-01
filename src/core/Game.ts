@@ -1,4 +1,3 @@
-import { boosts, boostPrice, type Boost } from '../config/balance'
 import { impactKind } from "./Lanes"
 import {
   settleRound,
@@ -135,14 +134,13 @@ export class Game {
     this.hud.wallet(this.save, this.storage.available)
   }
 
-  private strike(boost?: Boost) {
+  private strike() {
     if (this.phase !== 'READY' || this.hud.dialog.open || document.hidden) return
     this.phase = 'STRIKING'
     this.platform.gameplayStart()
     const round = startStrike(this.save)
-    if (boost === 'power') round.power = Math.ceil(round.power * 1.2)
     let reviveAt = -1
-    let scored = resolvePath(this.save, round.power, [], boost)
+    let scored = resolvePath(this.save, round.power, [])
     this.hud.startRound(round.power)
     this.hud.power(round.power, scored.shielded)
     const layout = jarLayout(this.save)
@@ -186,7 +184,7 @@ export class Game {
         const kind = layout[index][lane + 1]
         choices.push(kind)
         const previous = scored
-        scored = resolvePath(this.save, round.power, choices, boost, reviveAt)
+        scored = resolvePath(this.save, round.power, choices, reviveAt)
         if (scored.broken === index) {
           this.hud.stop(scored.remaining, scored.needed)
           this.audio.effect('stop')
@@ -242,27 +240,6 @@ export class Game {
       return
     }
     if (this.phase !== 'READY') return
-    if (action === 'boosts') this.hud.boosts(this.save)
-    const [method, choice] = action.split('-')
-    const boost = boosts.find(b => b === choice)
-    if (boost && ['buy','gem','watch'].includes(method)) {
-      const launch = () => {
-        this.hud.dialog.close()
-        this.strike(boost)
-      }
-      if (method === 'watch') void this.watch('boost-' + boost, launch)
-      else if (method === 'gem' && this.save.gems) {
-        this.commit({ ...this.save, gems: this.save.gems - 1 })
-        launch()
-      } else if (method === 'buy') {
-        const price = boostPrice(this.save.currentWorldLevel)
-        if (this.save.coins >= price) {
-          this.commit({ ...this.save, coins: this.save.coins - price })
-          launch()
-        }
-      }
-      return
-    }
     if (action === 'smash') this.strike()
     if (action === 'levels') this.hud.levels(this.save)
     if (action === 'collection') this.hud.collection(this.save)

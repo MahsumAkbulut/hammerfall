@@ -135,3 +135,7 @@ Altın yeterliyken de ayrı TEST seçeneği görünür. Tarayıcı onayı oyun i
 ## Cam kaplamaları ve kalkan
 
 Para camlarına altın köşeler, boş cama sedefli yansımalar eklendi. Kalkan küresi tur durumunu izliyor. Darbe dalgaları cam türüne göre değişiyor. Buz camı ve yavaşlatma kaldırıldı. 14 test dosyası, üretim derlemesi ve mobil boyutta Chromium WebGL kontrolü geçti.
+
+## Boosts kaldırıldı
+
+Tur öncesi takviye seçenekleri kaldırıldı. Camlar, kalıcı geliştirmeler ve kayıtlı elmaslar korundu. Derleme, 14 test dosyası ve mobil Chromium başlatma kontrolü geçti.

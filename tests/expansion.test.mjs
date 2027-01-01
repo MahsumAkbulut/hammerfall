@@ -53,7 +53,7 @@ test('first-clear chest never exceeds triple in either order and is not farmable
 test('resume credits one extra shield at failed row without replaying earlier rewards', () => {
   const path = ['gold','coins','coins','coins','coins','coins','trap','trap','trap']
   const failed = resolvePath(fresh,30,path)
-  const resumed = resolvePath(fresh,30,path,undefined,failed.broken)
+  const resumed = resolvePath(fresh,30,path,failed.broken)
   assert.ok(resumed.broken > failed.broken)
   assert.equal(resumed.laneBonus,failed.laneBonus)
   assert.equal(resumed.perfect,0)

@@ -1061,13 +1061,10 @@ input {
 
 .start-row { display:flex; align-items:center; justify-content:center; gap:.6rem; width:100% }
 .start-row #smash { margin:0; width:65%; font-size:clamp(1rem,5vw,1.6rem) }
-.boost-open,.boost-row button,dialog button[data-action="triple"],dialog button[data-action="revive"] {
+dialog button[data-action="triple"],dialog button[data-action="revive"] {
   padding:.66rem .55rem; border:2px solid #161335; border-radius:.8rem;
   background:linear-gradient(#806bff,#4430ae); box-shadow:var(--edge); font-size:.95rem
 }
-.boost-row { display:flex; align-items:center; gap:.3rem; flex-wrap:wrap; margin:.75rem 0 }
-.boost-row b { margin-right:auto; font-weight:400 }
-.boost-row button:disabled { opacity:.5 }
 .chain { color:#ffde59; font-size:.86rem; text-shadow:0 1px #151335 }
 .extras { color:#ffde59; font-size:.95rem; margin:.4rem auto }
 dialog button[data-action="double"] {
@@ -1096,9 +1093,6 @@ dialog button[data-action="double"],dialog button[data-action="triple"],dialog b
   font-size: .72em;
   color: #ffe780;
 }
-.boost-row b { flex: 1 0 100%; text-align: left }
-.boost-row small { display: block; font: 500 .8rem/1.4 system-ui; color: #d7e8ff; text-transform: none }
-.boost-row button { flex: 1 }
 .extra-offer {
   width: 100%; min-height: 44px; margin-top: .38rem; flex-direction: column;
   background: linear-gradient(#6844cb,#37237d); border: 1px solid #b995ff;

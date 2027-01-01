@@ -7,7 +7,7 @@ import './collection.css'
 import './victory.css'
 import { evolution, tiers, tierIndex, unlockLevel, upgradesPerTier, upgradeStep } from '../config/hammerTiers'
 import { payout } from '../core/RoundResolver'
-import { boosts, boostPrice, glassValues } from '../config/balance'
+import { glassValues } from '../config/balance'
 import type { JarKind } from '../core/Lanes'
 import {
   cost,
@@ -60,7 +60,7 @@ export class HUD {
       <div id="flash" role="status"></div>
       <div id="unlocked" role="status"></div>
       <div id="controls"><section></section>
-        <div class="start-row"><button data-action="boosts" class="boost-open">ϟ ${t.boosts}</button>
+        <div class="start-row">
         <button data-action="smash" id="smash" class="primary">${t.smash}</button></div>
       </div>
       <div id="warning" hidden>${t.unavailable}</div>
@@ -289,15 +289,6 @@ export class HUD {
       ],
       { duration: 620, easing: 'ease-in' },
     ).onfinish = () => token.remove()
-  }
-
-  boosts(save: SaveData) {
-    const price = boostPrice(save.currentWorldLevel)
-    this.menu(t.boosts, `<p>${t.oneRun}</p><div>${format(save.coins)} HC · ◆ ${save.gems ?? 0}</div>` +
-      boosts.map(key => `<div class="boost-row"><b>${t.boostNames[key]}<small>${t.boostInfo[key]}</small></b>
-        <button data-action="buy-${key}" ${save.coins < price ? 'disabled' : ''}>${price} HC</button>
-        ${save.gems ? `<button data-action="gem-${key}">◆ 1</button>` : ''}
-        ${this.ads ? `<button data-action="watch-${key}">${t.ad}</button>` : ''}</div>`).join(''))
   }
 
   private values = glassValues(1, 1, 1)

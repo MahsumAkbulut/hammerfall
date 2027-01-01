@@ -1,4 +1,4 @@
-import { balance, glassValues, type Boost } from '../config/balance.ts'
+import { balance, glassValues } from '../config/balance.ts'
 import { worlds, type Checkpoint } from '../config/worldLevels.ts'
 import { incomePercent, stats } from './Economy.ts'
 import type { SaveData } from './GameState.ts'
@@ -44,7 +44,6 @@ export function resolvePath(
   save: SaveData,
   power: number,
   kinds: JarKind[],
-  boost?: Boost,
   reviveAt = -1,
 ): RoundResult {
   let needed = 0
@@ -53,14 +52,14 @@ export function resolvePath(
   const hammer = save.powerLevel
   const values = glassValues(world.level, save.wingsLevel, hammer)
   let gems = 0, extra = 0, streak = 0, combo = 1, traps = 0
-  let magnet = boost === 'magnet' ? 8 : 0
+  let magnet = 0
   let life = hammer >= 85
   let key = false
   let remaining = power
   let broken = 0
   let base = 0
   let laneBonus = 0
-  let shielded = boost === 'shield' || save.wingsLevel === 100
+  let shielded = save.wingsLevel === 100
   let blockedTrap = false
   let previousDamage = false
   let trapLoss = 0, damaged = false
@@ -120,7 +119,7 @@ export function resolvePath(
   const checkpoints = world.checkpoints.filter(
     (point) => broken >= point.depth && !save.claimedCheckpointIds.includes(point.id),
   )
-  const normal = Math.floor(base * incomePercent(save.incomeLevel) * (boost === 'rush' ? 1.5 : 1) / 100)
+  const normal = Math.floor(base * incomePercent(save.incomeLevel) / 100)
   const completed = broken === world.boxes
   const first = checkpoints.some(c => c.depth === world.boxes)
   const chest = completed && first && world.level % 5 === 0 ? Math.round(50 * world.rewardScale) * (hammer === 100 ? 2 : 1) : 0
