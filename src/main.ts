@@ -5,7 +5,7 @@ import { LocalAdapter } from './platform/LocalAdapter'
 import { en } from './i18n/en'
 
 async function start() {
-  const platform = new LocalAdapter()
+  const platform = new LocalAdapter(true)
   await platform.init()
   const play = document.querySelector<HTMLCanvasElement>('#play')!
   if (!play.getContext('webgl2', { alpha: true, antialias: true })) {

@@ -119,3 +119,6 @@ Gerçek iOS Safari ve Android Chrome üzerinde dokunma, ses kilidi, bellek ve 30
 
 ### Şerit hareketi
 Sağ şeritteki dar görünüm ve geç komutların tek kareye sıkışması düzeltildi. Sap izi ve darbe parlaması aynı 48 örneklik havuzu kullanır. 15/24/30/60/90/120/144 FPS zaman örnekleri, art arda komutlar, npm test, npm run build ve üretim önizlemesinde 360×740 Chromium WebGL klavye ve dokunma kontrolü geçti. Gerçek telefon performansı ölçülmedi.
+
+### Ekonomi, camlar ve yerel ödül testi
+Power 781.951 HC, Income 2.300.554 HC, Wings 571.137 HC toplam yükseltme maliyetine sahip. Reklamsız kampanya, günlük test sınırları, kayıt aktarımı, çift tuzakların geçilebilirliği, sandık sırası ve tekrar ödeme kontrolleri otomatik testlerde yer alıyor. Chromium WebGL mobil önizlemesinde yükseltme, güçlendirici, devam, 2× ve 5. bölüm 3× sandık kontrol edildi. Fiziksel telefon, gerçek reklam, platform hesabı ve harici analitik kapsam dışı.

@@ -21,7 +21,14 @@ function roundId(value: unknown) {
 function migrate(raw: Record<string, unknown>): SaveData {
   // Unversioned saves use the same fields. Missing settings take the v1 defaults.
   const save = defaultSave()
+  if (typeof raw.chestAd === "string") save.chestAd = raw.chestAd
   save.coins = integer(raw.coins)
+  if (integer(raw.gems)) save.gems = integer(raw.gems)
+  if (typeof raw.adDay === "string" && isRecord(raw.adUses)) {
+    save.adDay = raw.adDay
+    save.adUses = {}
+    for (const k of ["income","power","wings"] as const) if (integer(raw.adUses[k])) save.adUses[k] = integer(raw.adUses[k])
+  }
   save.powerLevel = integer(raw.powerLevel, 1, limits.power)
   save.incomeLevel = integer(raw.incomeLevel, 1, limits.income)
   const legacyWings = integer(raw.auraLevel ?? raw.momentumLevel ?? raw.criticalLevel, 1, 25)
@@ -40,6 +47,11 @@ function migrate(raw: Record<string, unknown>): SaveData {
   const best = isRecord(raw.bestDepthByLevel) ? raw.bestDepthByLevel : {}
   const claimed = new Set(Array.isArray(raw.claimedCheckpointIds) ? raw.claimedCheckpointIds : [])
   for (const world of worlds) {
+    const run = isRecord(raw.runs) ? raw.runs[world.level] : null
+    if (isRecord(run) && integer(run.attempts)) {
+      save.runs ??= {}
+      save.runs[world.level] = { attempts: integer(run.attempts), wins: integer(run.wins, 0, integer(run.attempts)) }
+    }
     const legacy = raw.version !== 2
     const oldRows = 12 + Math.round(6 * Math.max(0, world.level - 5) / 95)
     const record = integer(best[world.level], 0, legacy ? oldRows : world.metres)

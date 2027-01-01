@@ -16,7 +16,7 @@ import {
   Vector3,
 } from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import type { JarKind } from '../core/Lanes.ts'
+import type { BasicJar as JarKind } from '../core/Lanes.ts'
 
 type Impact = JarKind | 'blocked'
 const tints: Record<Impact, Color> = {

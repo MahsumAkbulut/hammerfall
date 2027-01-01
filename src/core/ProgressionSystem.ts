@@ -1,3 +1,4 @@
+import { payout } from "./RoundResolver.ts"
 import { metresAt, worlds } from '../config/worldLevels.ts'
 import { addReward } from './Economy.ts'
 import type { SaveData } from './GameState.ts'
@@ -13,7 +14,12 @@ export function settleRound(save: SaveData, result: RoundResult, id: string): Sa
   const best = Math.max(save.bestDepthByLevel[world] ?? 0, metresAt(world, broken))
   return {
     ...save,
-    coins: addReward(save.coins, result.normal + result.bonus + result.laneBonus),
+    coins: addReward(save.coins, payout(result)),
+    ...(result.gems ? { gems: addReward(save.gems ?? 0, result.gems) } : {}),
+    runs: { ...save.runs, [world]: {
+      attempts: addReward(save.runs?.[world]?.attempts ?? 0, 1),
+      wins: addReward(save.runs?.[world]?.wins ?? 0, Number(completed)),
+    } },
     totalRounds: addReward(save.totalRounds, 1),
     totalGlassBroken: addReward(save.totalGlassBroken, broken),
     currentWorldLevel: next,

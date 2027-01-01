@@ -1,3 +1,4 @@
+import { impactKind } from "../core/Lanes.ts"
 import {
   BackSide,
   BoxGeometry,
@@ -331,6 +332,13 @@ export class GlassCourse {
     trap: { ...glassStyle(0xff1739, 0x8f0038), symbol: makeSymbol('trap') },
     charge: { ...glassStyle(0x12ef68, 0x00615f), symbol: makeSymbol('charge') },
     shield: { ...glassStyle(0xb458ff, 0x370889), symbol: makeSymbol('shield') },
+    gem: { ...glassStyle(0x29ffe3, 0x154490), symbol: makeSymbol("gem") },
+    magnet: { ...glassStyle(0xf961ca, 0x491249), symbol: makeSymbol("magnet") },
+    bomb: { ...glassStyle(0xff7327, 0x512009), symbol: makeSymbol("bomb") },
+    ice: { ...glassStyle(0x92eeff, 0x164bc0), symbol: makeSymbol("ice") },
+    rainbow: { ...glassStyle(0xf4baff, 0x912ce0), symbol: makeSymbol("rainbow") },
+    vault: { ...glassStyle(0xf4d145, 0x523501), symbol: makeSymbol("vault") },
+    heart: { ...glassStyle(0xff80bc, 0x900568), symbol: makeSymbol("heart") },
   }
   private readonly coin = makeCoin()
   private readonly cracks = makeCracks()
@@ -482,7 +490,7 @@ export class GlassCourse {
       for (let lane = -1; lane <= 1; lane++) {
         const { box, front, back, coins, symbol } = row[lane + 1]
         box.position.y = -index * this.spacing
-        box.visible = index < this.total && this.broken[index] !== lane
+        box.visible = index < this.total && this.broken[index] !== lane && this.broken[index] !== 2
         const kind = this.layout[index]?.[lane + 1] ?? 'coins'
         const style = this.styles[kind]
         front.material = style.front
@@ -522,12 +530,19 @@ export class GlassCourse {
       lane * LANE_SPACING,
       -index * this.spacing,
       this.low,
-      kind,
+      impactKind(kind),
       blocked,
       this.critical,
       index + 1 === this.total,
     )
-    this.broken.push(lane)
+    if (kind === 'bomb') {
+      for (let side = -1; side <= 1; side++) {
+        if (side === lane) continue
+        this.rows[index % this.rows.length][side + 1].box.visible = false
+        this.effects.burst(side * LANE_SPACING, -index * this.spacing, true, 'coins')
+      }
+    }
+    this.broken.push(kind === 'bomb' ? 2 : lane)
   }
 
   crackBox(index: number, lane: number) {

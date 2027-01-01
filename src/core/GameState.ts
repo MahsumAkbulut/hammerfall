@@ -1,5 +1,10 @@
 export interface SaveData {
   version: number
+  chestAd?: string
+  gems?: number
+  runs?: Record<number, { attempts: number; wins: number }>
+  adDay?: string
+  adUses?: Partial<Record<import("../config/balance.ts").UpgradeKey, number>>
   coins: number
   powerLevel: number
   incomeLevel: number

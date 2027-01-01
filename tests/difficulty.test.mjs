@@ -36,7 +36,7 @@ test('each difficulty band increases effort and hazards without reducing the rea
     }
     for (const totalRounds of [0, 1, 17, 847]) {
       const rows = jarLayout({ ...save, totalRounds })
-      assert.equal(rows.flat().filter((kind) => kind === 'trap').length, traps)
+      assert.equal(rows.flat().filter((kind) => kind === 'trap').length, traps + Math.floor(level / 20))
       const power = stats({ ...save, powerLevel: 100 }).power
       assert.equal(resolvePath(save, power, rows.map(row => row[1])).completed, false)
     }

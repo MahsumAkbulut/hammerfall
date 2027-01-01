@@ -43,12 +43,12 @@ test('strikes have deterministic power, including the last affordable glass', ()
 test('a single tutorial funds a power purchase and the next price rounds up', () => {
   let save = defaultSave()
   assert.equal(cost(save, 'power'), 35)
-  assert.equal(cost(save, 'income'), 45)
-  assert.equal(cost(save, 'wings'), 55)
+  assert.equal(cost(save, 'income'), 55)
+  assert.equal(cost(save, 'wings'), 30)
   assert.equal(upgrade(save, 'power'), save)
   save = settleRound(save, resolveRound(save), '1')
   const stronger = upgrade(save, 'power')
-  assert.equal(stronger.coins, 102)
+  assert.equal(stronger.coins, 161)
   assert.equal(cost(stronger, 'power'), 42)
   assert.deepEqual(stats(stronger), { power: 42, income: 1, wings: 0.01 })
   for (const [state, count] of [
@@ -62,13 +62,13 @@ test('a single tutorial funds a power purchase and the next price rounds up', ()
 test('each upgrade changes its own stat and caps apply to free upgrades too', () => {
   const save = { ...defaultSave(), coins: 55 }
   const richer = upgrade(save, 'income')
-  assert.equal(richer.coins, 10)
-  assert.deepEqual(stats(richer), { power: 30, income: 1.2, wings: 0.01 })
+  assert.equal(richer.coins, 0)
+  assert.deepEqual(stats(richer), { power: 30, income: 1.07, wings: 0.01 })
   const hit = resolveRound(richer)
-  assert.equal(hit.normal, 86)
+  assert.equal(hit.normal, 77)
   assert.equal(hit.bonus, 65)
   const faster = upgrade(save, 'wings')
-  assert.equal(faster.coins, 0)
+  assert.equal(faster.coins, 25)
   assert.deepEqual(stats(faster), { power: 30, income: 1, wings: 0.02 })
   for (const key of Object.keys(limits)) {
     const capped = { ...save, coins: 1_000_000, [key + 'Level']: limits[key] }
@@ -88,7 +88,7 @@ test('every fifth step adds its own power or income milestone without changing o
     const stronger = stats(upgrade(state, 'power', true))
     const richer = stats(upgrade(state, 'income', true))
     assert.equal(stronger.power - current.power, level % 5 ? 12 : 15)
-    assert.equal(Math.round((richer.income - current.income) * 100), level % 5 ? 20 : 30)
+    assert.equal(Math.round((richer.income - current.income) * 100), level % 5 ? 7 : 12)
     assert.equal(stronger.income, current.income)
     assert.equal(richer.power, current.power)
   }
@@ -108,8 +108,8 @@ test('skins evolve at level multiples of five with no progress reset', () => {
 test('prices increase continuously with an affordable early curve', () => {
   for (const [key, base, growth] of [
     ['power', 35, 1.19],
-    ['income', 45, 1.21],
-    ['wings', 55, 1.23],
+    ['income', 55, 1.23],
+    ['wings', 30, 1.18],
   ]) {
     let previous = 0
     for (let level = 1; level < limits[key]; level++) {
@@ -153,7 +153,7 @@ test('reload preserves claims and best depth, duplicate and stale settlements ar
   let save = { ...defaultSave(), currentWorldLevel: 10, highestUnlockedWorldLevel: 10 }
   const first = resolveRound(save)
   save = settleRound(save, first, 'A')
-  assert.equal(save.coins, 57)
+  assert.equal(save.coins, 63)
   assert.equal(settleRound(save, first, 'A'), save)
   save = JSON.parse(JSON.stringify(save))
   const repeat = resolveRound(save)
@@ -162,7 +162,7 @@ test('reload preserves claims and best depth, duplicate and stale settlements ar
   save = settleRound(save, repeat, 'B')
   assert.equal(settleRound(save, first, 'A'), save)
   save = settleRound(save, resolveRound(save), 'C')
-  assert.equal(save.coins, 139)
+  assert.equal(save.coins, 157)
   assert.equal(save.totalRounds, 3)
   assert.equal(save.totalGlassBroken, 18)
   assert.equal(save.bestDepthByLevel[10], 17)
@@ -179,7 +179,7 @@ test('multi-capsule completion unlocks the next level and replay preserves later
   assert.equal(next.currentWorldLevel, 2)
   assert.equal(next.highestUnlockedWorldLevel, 2)
   assert.equal(next.powerLevel, 35)
-  assert.equal(next.coins, 137)
+  assert.equal(next.coins, 204)
   assert.equal(settleRound(next, first, 'another'), next)
   const advanced = settleRound(next, resolveRound(next), '2')
   const replay = { ...advanced, currentWorldLevel: 1 }
@@ -188,7 +188,7 @@ test('multi-capsule completion unlocks the next level and replay preserves later
   const after = settleRound(replay, again, '3')
   assert.equal(after.highestUnlockedWorldLevel, 3)
   assert.equal(after.currentWorldLevel, 2)
-  assert.equal(after.coins, replay.coins + 72)
+  assert.equal(after.coins, replay.coins + 139)
 })
 
 test('unsafe credits cannot change a valid balance or cause overflow', () => {

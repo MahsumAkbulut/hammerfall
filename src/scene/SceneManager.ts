@@ -1,3 +1,4 @@
+import { pairColors } from "../config/balance"
 import { createWings } from './Wings'
 import { planSteer, sampleSteer } from './Flip'
 import { Energy } from './Energy'
@@ -49,6 +50,9 @@ export class SceneManager {
   )
   private energy = new Energy()
   private tier = 0
+  private get trailColor() {
+    return pairColors[this.tier + "-" + this.wingKey] ?? impactColor(this.tier)
+  }
   private time = 0
   private low = false
   private slowFrames = 0
@@ -58,6 +62,7 @@ export class SceneManager {
     elapsed: number
     hits: number
     lane: number
+    interval: number
     nextImpact: number
     stoppedAt?: number
     landing?: Landing
@@ -180,8 +185,9 @@ export class SceneManager {
   ) {
     this.arrival = 0
     this.course.setPower(power, false)
-    this.ripple.material.color.setHex(impactColor(this.tier))
+    this.ripple.material.color.setHex(this.trailColor)
     this.motion = {
+      interval: firstImpact,
       nextImpact: firstImpact,
       elapsed: 0,
       hits: 0,
@@ -190,6 +196,16 @@ export class SceneManager {
       onLand,
       done,
     }
+  }
+
+  resumeStrike(done: () => void) {
+    const m = this.motion
+    if (!m || m.stoppedAt === undefined || m.landing) return
+    m.done = done
+    m.stoppedAt = undefined
+    m.flip = undefined
+    m.interval = 1
+    m.nextImpact = m.elapsed + m.interval
   }
 
   move(direction: -1 | 1) {
@@ -276,14 +292,17 @@ export class SceneManager {
         this.ripple.position.set(hitX, 0.7 - row * spacing, 0)
         const result = motion.onImpact(row, motion.lane, (hitX * zoom) / (this.camera.right * 2))
         if (result.broken > row) {
+          this.course.setPower(result.remaining, result.combo >= 1.75)
           this.course.breakBox(row, motion.lane, result.blockedTrap)
-          this.course.setPower(result.remaining, false)
           motion.hits++
         } else this.course.crackBox(row, motion.lane)
         if (result.completed || result.broken === row) {
           motion.stoppedAt = motion.nextImpact
           if (result.completed) motion.landing = new Landing(reduced.matches)
-        } else motion.nextImpact += flightTime(this.landscapeLevel, row)
+        } else {
+          motion.interval = flightTime(this.landscapeLevel, row) * (result.slow ? 1.35 : 1)
+          motion.nextImpact += motion.interval
+        }
         const rebound = motion.flip?.rebound
         motion.flip = rebound
           ? planSteer({ lane: motion.lane, roll: 0, arc: 0 }, motion.lane, rebound,
@@ -308,7 +327,7 @@ export class SceneManager {
       if (contact && motion.stoppedAt === undefined) travel = motion.hits - 1
       else if (flight) travel = motion.hits - 1 + flight.progress
       else if (motion.stoppedAt === undefined && motion.hits > 0) {
-        const duration = flightTime(this.landscapeLevel, motion.hits - 1)
+        const duration = motion.interval
         travel -= (motion.nextImpact - motion.elapsed) / duration
       }
       depth = travel
@@ -323,7 +342,7 @@ export class SceneManager {
       const pose = motion.flip && sampleSteer(motion.flip, motion.elapsed)
       const lane = (pose?.lane ?? motion.lane) * (1 - smooth(finish))
       if (motion.hits && motion.stoppedAt === undefined)
-        speed = 0.54 / flightTime(this.landscapeLevel, motion.hits - 1)
+        speed = 0.54 / motion.interval
       else if (!motion.hits) speed = swing * 0.6
       const tuck = Math.min(1, motion.elapsed / 0.45)
       scale += (1 - scale) * tuck
@@ -393,7 +412,7 @@ export class SceneManager {
       12.25,
     )
     this.course.update(dt, depth, this.low || reduced.matches)
-    if (motion) this.energy.update(this.hammer.position, this.time, impactColor(this.tier),
+    if (motion) this.energy.update(this.hammer.position, this.time, this.trailColor,
       speed, arc, this.ripple.position, this.shake, this.low, reduced.matches, this.hammer.quaternion)
     scrollLandscape(descent + arriving * 0.84, speed)
     this.renderer.render(this.scene, this.camera)

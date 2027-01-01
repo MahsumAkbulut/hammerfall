@@ -1058,3 +1058,27 @@ input {
 @media (min-width: 631px) and (orientation: landscape), (min-width: 811px) {
   .wings .name { font-size: .78rem }
 }
+
+.start-row { display:flex; align-items:center; justify-content:center; gap:.6rem; width:100% }
+.start-row #smash { margin:0; width:65%; font-size:clamp(1rem,5vw,1.6rem) }
+.boost-open,.boost-row button,dialog button[data-action="triple"],dialog button[data-action="revive"] {
+  padding:.66rem .55rem; border:2px solid #161335; border-radius:.8rem;
+  background:linear-gradient(#806bff,#4430ae); box-shadow:var(--edge); font-size:.95rem
+}
+.boost-row { display:flex; align-items:center; gap:.3rem; flex-wrap:wrap; margin:.75rem 0 }
+.boost-row b { margin-right:auto; font-weight:400 }
+.boost-row button:disabled { opacity:.5 }
+.chain { color:#ffde59; font-size:.86rem; text-shadow:0 1px #151335 }
+.extras { color:#ffde59; font-size:.95rem; margin:.4rem auto }
+.upgrade button[data-action^="ad-"],dialog button[data-action="double"] {
+  width:100%; background:linear-gradient(#53459e,#272050); color:#ffe999;
+  margin-top:.4rem; font-size:.84rem; border:1px solid #938be6;
+  border-radius:.55rem; min-height:2rem; text-shadow:0 2px #171731
+}
+dialog button[data-action="double"],dialog button[data-action="triple"],dialog button[data-action="revive"] {
+  min-height:2.6rem; width:100%; margin:.3rem 0; font-size:1.1rem
+}
+@media (max-height:690px) {
+  #controls { gap:.55rem }
+  #tutorial { top:55% }
+}

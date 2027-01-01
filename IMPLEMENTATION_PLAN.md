@@ -75,3 +75,7 @@ Her beşinci Wings yükseltmesinde çekiçle aynı dönüş, ışık geçişi ve
 
 ### Yönlü takla ve geç komut
 Şerit seçimi anında gerçekleşir. Yanal hareket ve takla ayrı sürelerle örneklenir. Temasa 200 ms altında süre kaldığında çekiç seçilen şeride darbe pozunda ulaşır, dönüş sekme sırasında görünür. Yeni komut bekleyen yönü değiştirir. Azaltılmış hareket ayarında dönüş ve parlamalar kapalıdır.
+
+### Ekonomi ve deneme teklifleri
+Income en pahalı karttır. Wings her beş seviyede iki güç verir. Gelir, cam etkileri, seri, ilk geçiş sandığı ve kusursuz tur tek tur hesabında birleşir. 20. bölümden itibaren çift tuzak sıraları vardır. 10–70 arasında yedi yeni özel cam açılır. Bölüm istatistikleri yalnızca cihazda tutulur.
+TEST butonları yerel onayla çalışır. Reklam SDK’sı ve gerçek reklam yoktur. Test onayları kayıtlı bakiyeyi etkiler. Tur sonu 2× ve sandık 3× çarpanları birbiriyle çarpılmaz. Kart başına ücretsiz test hakkı UTC günü başına Power 3, Income 2, Wings 3’tür.

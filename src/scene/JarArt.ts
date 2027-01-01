@@ -1,6 +1,15 @@
 import { BufferGeometry, Color, Float32BufferAttribute, Shape, ShapeGeometry, Vector2 } from 'three'
 
-type SymbolKind = 'trap' | 'charge' | 'shield'
+const shapes = {
+  gem: [[-7,2],[-4,6],[4,6],[7,2],[0,-6]],
+  magnet: [[-6,6],[-2,6],[-2,-2],[2,-2],[2,6],[6,6],[6,-3],[3,-6],[-3,-6],[-6,-3]],
+  heart: [[0,3],[3,6],[7,4],[7,0],[0,-6],[-7,0],[-7,4],[-3,6]],
+  vault: [[-6,-6],[-6,2],[-4,2],[-4,6],[4,6],[4,2],[6,2],[6,-6]],
+  ice: [[-6,1],[-2,2],[0,7],[2,2],[6,1],[2,-1],[0,-6],[-2,-1]],
+  rainbow: [[-7,-3],[-6,2],[-3,5],[3,5],[6,2],[7,-3],[3,-3],[2,1],[-2,1],[-3,-3]],
+  bomb: [[-5,-3],[-5,2],[-2,4],[1,4],[4,7],[6,5],[3,3],[5,0],[4,-4],[0,-6]],
+}
+type SymbolKind = keyof typeof shapes | 'trap' | 'charge' | 'shield'
 
 function polygon(points: number[][]) {
   return new Shape(points.map(([x, y]) => new Vector2(x, y)))
@@ -35,6 +44,13 @@ function layeredIcon() {
 
 export function makeSymbol(kind: SymbolKind) {
   const { layer, finish } = layeredIcon()
+  if (kind in shapes) {
+    const shape = polygon(shapes[kind as keyof typeof shapes].map(([x,y]) => [x/10,y/10]))
+    layer(shape, 0x161739, 1.2)
+    layer(shape, 0xffffff)
+    layer(shape, kind === 'heart' ? 0xff2671 : 0x2f2479, 0.72)
+    return finish()
+  }
   if (kind === 'trap') {
     const skull = new Shape()
     skull.moveTo(-0.4, -0.23)

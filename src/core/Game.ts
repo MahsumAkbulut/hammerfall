@@ -1,3 +1,5 @@
+import { boosts, boostPrice, type Boost } from '../config/balance'
+import { impactKind } from "./Lanes"
 import {
   settleRound,
   stats,
@@ -21,7 +23,7 @@ import { RewardService } from '../services/RewardService'
 import type { PlatformAdapter } from '../platform/PlatformAdapter'
 import { HUD } from '../ui/HUD'
 
-type Phase = 'LOADING' | 'READY' | 'EVOLVING' | 'STRIKING' | 'RESULT' | 'AD_PLAYING'
+type Phase = 'LOADING' | 'READY' | 'EVOLVING' | 'STRIKING' | 'RESULT' | 'OFFER' | 'AD_PLAYING'
 
 export class Game {
   private phase: Phase = 'LOADING'
@@ -33,6 +35,7 @@ export class Game {
   private rewards: RewardService
   private round?: RoundResult
   private record = false
+  private resolveOffer?: (resume: boolean) => void
 
   constructor(private platform: PlatformAdapter) {
     this.hud = new HUD(platform.supportsAds)
@@ -132,13 +135,16 @@ export class Game {
     this.hud.wallet(this.save, this.storage.available)
   }
 
-  private strike() {
+  private strike(boost?: Boost) {
     if (this.phase !== 'READY' || this.hud.dialog.open || document.hidden) return
     this.phase = 'STRIKING'
     this.platform.gameplayStart()
     const round = startStrike(this.save)
-    let scored = resolvePath(this.save, round.power, [])
+    if (boost === 'power') round.power = Math.ceil(round.power * 1.2)
+    let reviveAt = -1
+    let scored = resolvePath(this.save, round.power, [], boost)
     this.hud.startRound(round.power)
+    this.hud.power(round.power, scored.shielded)
     const layout = jarLayout(this.save)
     const choices: JarKind[] = []
     // resolvePath reports all glass broken before the landing. Keep that score
@@ -148,20 +154,46 @@ export class Game {
       this.record = metresAt(round.world, scored.broken) > (this.save.bestDepthByLevel[round.world] ?? 0)
       this.commit(settleRound(this.save, scored, Date.now() + '-' + this.save.totalRounds))
     }
+    const finish = () => {
+      this.platform.gameplayStop()
+      const bank = () => {
+        if (!scored.completed) settle()
+        this.phase = 'RESULT'
+        if (scored.normal + scored.bonus > 0) this.audio.effect('pickup')
+        this.hud.result(scored, this.save, this.record)
+      }
+      if (!scored.completed && this.platform.supportsAds && reviveAt < 0 &&
+          scored.broken * 2 >= worlds[round.world - 1].boxes) {
+        this.phase = 'OFFER'
+        this.hud.menu(t.out, `<p>${t.revive}</p><button data-action="revive">${t.ad} · +30%</button>`, 'bank', t.bank)
+        this.resolveOffer = resume => {
+          this.resolveOffer = undefined
+          if (!resume) return bank()
+          reviveAt = scored.broken
+          choices.length = reviveAt
+          this.phase = 'STRIKING'
+          this.hud.dialog.close()
+          this.hud.root.classList.remove('stopped')
+          this.hud.power(scored.remaining + Math.ceil(round.power * 0.3), true)
+          this.platform.gameplayStart()
+          this.scene.resumeStrike(finish)
+        }
+      } else bank()
+    }
     this.scene.play(
       round.power,
       (index, lane, offset) => {
         const kind = layout[index][lane + 1]
         choices.push(kind)
         const previous = scored
-        scored = resolvePath(this.save, round.power, choices)
+        scored = resolvePath(this.save, round.power, choices, boost, reviveAt)
         if (scored.broken === index) {
           this.hud.stop(scored.remaining, scored.needed)
           this.audio.effect('stop')
           return scored
         }
         this.hud.power(scored.remaining, scored.shielded)
-        this.audio.impact(kind, !!scored.blockedTrap, false)
+        this.audio.impact(impactKind(kind), !!scored.blockedTrap, false)
         const world = worlds[round.world - 1]
         if (scored.broken === world.boxes - 3) {
           this.audio.effect('pickup', 1.9)
@@ -173,8 +205,10 @@ export class Game {
           offset,
           kind,
           scored.blockedTrap ?? false,
-          scored.normal - previous.normal + scored.laneBonus - previous.laneBonus,
+          scored.normal - previous.normal + scored.laneBonus - previous.laneBonus + scored.extra - previous.extra,
           scored.remaining,
+          scored.combo,
+          scored.trapLoss,
         )
         const point = scored.checkpoints.find((p) => p.depth === scored.broken)
         if (point) this.hud.flash('+' + point.bonus + ' HC', 760)
@@ -186,17 +220,16 @@ export class Game {
         this.audio.impact('landing', false, false)
         this.hud.root.classList.add('landed')
       },
-      () => {
-        if (!scored.completed) settle()
-        this.platform.gameplayStop()
-        this.phase = 'RESULT'
-        if (scored.normal + scored.bonus > 0) this.audio.effect('pickup')
-        this.hud.result(scored, this.save, this.record)
-      },
+      finish,
     )
   }
 
   private act(action: string) {
+    if (this.phase === 'OFFER') {
+      if (action === 'bank') this.resolveOffer?.(false)
+      if (action === 'revive') void this.watch('revive', () => this.resolveOffer?.(true))
+      return
+    }
     if (this.phase === 'RESULT') {
       if (action === 'continue')
         this.ready(this.round?.completed && this.round.world !== this.save.currentWorldLevel)
@@ -204,10 +237,31 @@ export class Game {
         this.ready()
         this.strike()
       }
-      if (action === 'double') void this.ad()
+      if (action === 'double' || action === 'triple') void this.ad(undefined, action === 'triple')
       return
     }
     if (this.phase !== 'READY') return
+    if (action === 'boosts') this.hud.boosts(this.save)
+    const [method, choice] = action.split('-')
+    const boost = boosts.find(b => b === choice)
+    if (boost && ['buy','gem','watch'].includes(method)) {
+      const launch = () => {
+        this.hud.dialog.close()
+        this.strike(boost)
+      }
+      if (method === 'watch') void this.watch('boost-' + boost, launch)
+      else if (method === 'gem' && this.save.gems) {
+        this.commit({ ...this.save, gems: this.save.gems - 1 })
+        launch()
+      } else if (method === 'buy') {
+        const price = boostPrice(this.save.currentWorldLevel)
+        if (this.save.coins >= price) {
+          this.commit({ ...this.save, coins: this.save.coins - price })
+          launch()
+        }
+      }
+      return
+    }
     if (action === 'smash') this.strike()
     if (action === 'levels') this.hud.levels(this.save)
     if (action === 'collection') this.hud.collection(this.save)
@@ -258,7 +312,17 @@ export class Game {
     })
   }
 
-  private async ad(key?: UpgradeKey) {
+  private async watch(placement: string, grant: () => void) {
+    const previous = this.phase
+    this.phase = 'AD_PLAYING'
+    this.pause()
+    const completed = await this.rewards.watch(placement)
+    this.phase = previous
+    this.pause()
+    if (completed) grant()
+  }
+
+  private async ad(key?: UpgradeKey, triple = false) {
     if (!this.platform.supportsAds) return
     const previous = this.phase
     this.phase = 'AD_PLAYING'
@@ -266,7 +330,9 @@ export class Game {
     try {
       if (key) this.buy(await this.rewards.freeUpgrade(this.save, key))
       else if (this.round && this.save.lastSettledRoundId) {
-        const next = await this.rewards.double(this.save, this.round, this.save.lastSettledRoundId)
+        const next = triple
+          ? await this.rewards.triple(this.save, this.round, this.save.lastSettledRoundId)
+          : await this.rewards.double(this.save, this.round, this.save.lastSettledRoundId)
         if (next !== this.save) this.commit(next)
         this.hud.result(this.round, this.save, this.record)
       }

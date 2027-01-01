@@ -1,5 +1,5 @@
 import { Howl, Howler } from 'howler'
-import type { JarKind } from '../core/Lanes'
+import type { BasicJar as JarKind } from '../core/Lanes'
 import type { SaveData } from '../core/GameState'
 
 function sound(file: string, volume: number, loop = false) {

@@ -2,14 +2,11 @@ const worldCount = 100
 
 export const balance = {
   power: { start: 30, step: 12, milestone: 3 },
-  incomePercent: { start: 100, step: 20, milestone: 10 },
+  incomePercent: { start: 100, step: 7, milestone: 5 },
   wings: { start: 1, step: 1, levels: 100 },
   durability: { start: 10, step: 2 },
   reward: { start: 3, step: 0.5 },
   checkpointRewards: [10, 20, 35],
-  goldLaneReward: 5,
-  chargePower: 18,
-  trapPenalty: 15,
   campaign: {
     worlds: worldCount,
     initialBoxes: 12,
@@ -32,8 +29,8 @@ export const balance = {
   quadraticPricingLevel: 20,
   upgrades: {
     power: { baseCost: 35, growth: 1.19 },
-    income: { baseCost: 45, growth: 1.21 },
-    wings: { baseCost: 55, growth: 1.23 },
+    income: { baseCost: 55, growth: 1.23 },
+    wings: { baseCost: 30, growth: 1.18 },
   },
 } as const
 
@@ -44,3 +41,22 @@ export const limits = {
   income: 100,
   wings: balance.wings.levels,
 } as const
+
+export const boosts = ['shield', 'power', 'rush', 'magnet', 'slow'] as const
+export type Boost = typeof boosts[number]
+export const adLimits = { power: 3, income: 2, wings: 3 }
+export const specialGlass = ['gem','magnet','bomb','ice','rainbow','vault','heart'] as const
+export const boostPrice = (world: number) => 25 + world * 8
+export const doubleRows = (world: number) => Math.floor(world / 20)
+export function glassValues(world: number, wings: number, power: number) {
+  const band = [10,25,50,75,100].findIndex(end => world <= end)
+  return {
+    gold: Math.round((5 + Math.floor(world / 3)) * (power >= 15 ? 1.1 : 1)),
+    charge: Math.round([18,25,40,65,90][band] * (1 + Math.floor(wings / 10) * 0.02)),
+    trap: Math.round([15,22,35,55,80][band] * (1 - Math.floor(wings / 20) * 0.02)),
+  }
+}
+
+export const pairColors: Record<string,number> = {
+  '5-4': 0xff571a, '9-8': 0x79faff, '6-15': 0xcb66ff, '13-13': 0x7785ff, '20-20': 0xffd338,
+}

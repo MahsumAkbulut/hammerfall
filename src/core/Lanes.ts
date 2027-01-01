@@ -1,8 +1,10 @@
+import { doubleRows, specialGlass } from "../config/balance.ts"
 import { worlds } from '../config/worldLevels.ts'
 import type { SaveData } from './GameState.ts'
 
-export type JarKind = 'coins' | 'empty' | 'gold' | 'trap' | 'charge' | 'shield'
+export type BasicJar = 'coins' | 'empty' | 'gold' | 'trap' | 'charge' | 'shield'
 
+export type JarKind = BasicJar | typeof specialGlass[number]
 const safe: JarKind[] = ['empty', 'shield', 'charge', 'empty']
 
 export function jarLayout(save: SaveData): JarKind[][] {
@@ -28,6 +30,10 @@ export function jarLayout(save: SaveData): JarKind[][] {
     ;[specials[i], specials[j]] = [specials[j], specials[i]]
   }
 
+  let remainingTraps = world.traps - 3 - Number(tutorial)
+  let doubles = doubleRows(world.level)
+  let rare = 0
+  const unlocked = Math.min(specialGlass.length, Math.floor(world.level / 10))
   return Array.from({ length: world.boxes }, (_, row): JarKind[] => {
     if (row === 0) return ['gold', 'coins', tutorial ? 'trap' : 'empty']
     if (tutorial && row === 1) return ['empty', 'charge', 'gold']
@@ -37,7 +43,19 @@ export function jarLayout(save: SaveData): JarKind[][] {
 
     // A paying jar is always reachable with one move.
     const special = specials.pop()!
+    if (special === 'trap' && doubles > 0 && next() < doubles / remainingTraps--) {
+      doubles--
+      return ["trap","gold","trap"]
+    }
+    if (unlocked && special !== "trap" && (rare === 0 || next() < 0.4)) {
+      const rareKind = specialGlass[(save.totalRounds % unlocked + rare++) % unlocked]
+      return next() < 0.5 ? [rareKind,"coins",special] : [special,"coins",rareKind]
+    }
     const lanes: JarKind[] = next() < 0.45 ? ['gold', special, 'coins'] : ['gold', 'coins', special]
     return next() < 0.5 ? lanes : lanes.reverse()
   })
+}
+
+export function impactKind(kind: JarKind): BasicJar {
+  return specialGlass.includes(kind as typeof specialGlass[number]) ? 'gold' : kind as BasicJar
 }

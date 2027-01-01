@@ -36,7 +36,7 @@ test('the last shatter cannot advance or pay before landing, including at low fr
           finished = true
           assert.equal(impacts, 1)
           assert.equal(save.currentWorldLevel, 2)
-          assert.equal(save.coins, round.normal + round.bonus)
+          assert.equal(save.coins, round.normal + round.bonus + round.extra + round.perfect)
           assert.equal(save.bestDepthByLevel[1], worlds[0].boxes)
         }
       }

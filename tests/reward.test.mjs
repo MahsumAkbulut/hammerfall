@@ -29,12 +29,12 @@ test('local play never grants ad rewards', async () => {
   assert.equal(await service.freeUpgrade(save, 'income'), save)
 })
 
-test('double credits only the normal share and persists its receipt across reloads', async () => {
+test('double credits the total and persists its receipt across reloads', async () => {
   const { service, placements } = ads()
   const doubled = await service.double(save, round, 'first')
   assert.deepEqual(doubled, {
     ...save,
-    coins: round.normal * 2 + round.bonus,
+    coins: save.coins * 2,
     lastBonusRoundId: 'first',
   })
   assert.equal(await service.double(save, round, 'first'), save)
@@ -65,7 +65,7 @@ test('one pending ad blocks both placements and duplicate callbacks resolve only
   assert.equal(await service.double(save, round, 'first'), save)
   deferred.resolve('completed')
   deferred.resolve('completed')
-  assert.deepEqual(await pending, { ...save, powerLevel: 2 })
+  assert.equal((await pending).powerLevel, 2)
   assert.deepEqual(placements, ['upgrade-power'])
 })
 

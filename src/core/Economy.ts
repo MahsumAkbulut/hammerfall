@@ -18,7 +18,7 @@ export function incomePercent(level: number) {
 export function stats(save: SaveData) {
   const { power, wings } = balance
   return {
-    power: statValue(save.powerLevel, power),
+    power: statValue(save.powerLevel, power) + 2 * Math.floor(save.wingsLevel / 5),
     income: incomePercent(save.incomeLevel) / 100,
     wings: (wings.start + (save.wingsLevel - 1) * wings.step) / 100,
   }

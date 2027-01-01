@@ -30,7 +30,7 @@ test('all layouts offer an adjacent paying path to the finish and every kind of 
       const layout = jarLayout(save)
       assert.equal(layout.length, world.boxes)
       assert.equal(layout[0][1], 'coins')
-      assert.equal(new Set(layout.flat()).size, 6)
+      for (const kind of ['gold','coins','trap','shield','charge','empty']) assert.ok(layout.flat().includes(kind))
       let lane = 1
       const paying = []
       for (const row of layout) {
@@ -85,16 +85,16 @@ test('a shield blocks one trap, empty jars still cost power and count toward cap
   assert.equal(result.power, 80)
 })
 
-test('gold pays a fixed extra 5 HC, settlement is unique and the ad only doubles normal income', async () => {
+test('gold pays 5 HC at level one and the full payout doubles once', async () => {
   const save = { ...defaultSave(), incomeLevel: 2 }
   const result = resolvePath(save, 30, ['gold', 'gold'])
-  assert.equal(result.normal, 8)
+  assert.equal(result.normal, 7)
   assert.equal(result.laneBonus, 10)
   const earned = settleRound(save, result, 'flip')
-  assert.equal(earned.coins, 18)
+  assert.equal(earned.coins, 17)
   assert.equal(settleRound(earned, result, 'flip'), earned)
   const service = new RewardService({ supportsAds: true, showRewardedAd: async () => 'completed' })
-  assert.equal((await service.double(earned, result, 'flip')).coins, 26)
+  assert.equal((await service.double(earned, result, 'flip')).coins, 34)
 })
 
 test('the current level lights one to five dots, including the last tier', () => {

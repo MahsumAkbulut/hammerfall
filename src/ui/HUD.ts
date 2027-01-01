@@ -6,7 +6,9 @@ import { metresAt } from '../config/worldLevels'
 import './collection.css'
 import './victory.css'
 import { evolution, tiers, tierIndex, unlockLevel, upgradesPerTier, upgradeStep } from '../config/hammerTiers'
-import { balance } from '../config/balance'
+import { remainingAds } from '../services/RewardService'
+import { payout } from '../core/RoundResolver'
+import { boosts, boostPrice, glassValues } from '../config/balance'
 import type { JarKind } from '../core/Lanes'
 import {
   cost,
@@ -32,7 +34,7 @@ function progress(filled: number, attributes: string) {
 
 const stat = (save: SaveData, key: UpgradeKey) => {
   const n = stats(save)[key]
-  if (key === 'income') return n.toFixed(1) + '×'
+  if (key === 'income') return Number(n.toFixed(2)) + '×'
   return String(n)
 }
 
@@ -59,7 +61,8 @@ export class HUD {
       <div id="flash" role="status"></div>
       <div id="unlocked" role="status"></div>
       <div id="controls"><section></section>
-        <button data-action="smash" id="smash" class="primary">${t.smash}</button>
+        <div class="start-row"><button data-action="boosts" class="boost-open">ϟ ${t.boosts}</button>
+        <button data-action="smash" id="smash" class="primary">${t.smash}</button></div>
       </div>
       <div id="warning" hidden>${t.unavailable}</div>
       <dialog aria-labelledby="title"></dialog>`
@@ -69,6 +72,7 @@ export class HUD {
   wallet(save: SaveData, available: boolean) {
     get('#warning').hidden = available
     get('#coins').textContent = format(save.coins)
+    this.values = glassValues(save.currentWorldLevel, save.wingsLevel, save.powerLevel)
     const tier = tierIndex(save.powerLevel)
     const wing = tierIndex(save.wingsLevel)
     get('#wing-book').innerHTML = wingArt(save.wingsLevel) +
@@ -135,7 +139,7 @@ export class HUD {
           ${progress(upgradeStep(save[`${key}Level`]), 'class="steps"')}
           <strong>${price === null ? t.max : coin + format(price)}</strong>
         </button>
-        ${this.ads && price !== null ? `<button data-action="ad-${key}">${t.ad}</button>` : ''}
+        ${this.ads && price !== null && remainingAds(save, key) > 0 ? `<button data-action="ad-${key}">${t.ad} +1 (${remainingAds(save,key)})</button>` : ''}
       </div>`
       })
       .join('')
@@ -233,16 +237,19 @@ export class HUD {
     protectedHit: boolean,
     coins: number,
     remaining: number,
+    combo: number,
+    trapLoss: number,
   ) {
     const percent = Math.round((100 * depth) / total) + '%'
     get('#fill').style.setProperty('--progress', percent)
     get('#percent').textContent = depth + ' m'
     const labels = {
+      ...t.rare,
       coins: '+' + coins + ' HC',
       gold: '+' + coins + ' HC',
       empty: t.empty,
-      trap: protectedHit ? t.blocked : remaining === 0 ? t.out : '−' + balance.trapPenalty + ' ' + t.power,
-      charge: '+' + balance.chargePower + ' ' + t.power,
+      trap: protectedHit ? t.blocked : remaining === 0 ? t.out : '−' + trapLoss + ' ' + t.power,
+      charge: '+' + this.values.charge + ' ' + t.power,
       shield: t.shield,
     }
     const damage = kind === 'trap' && !protectedHit
@@ -252,10 +259,12 @@ export class HUD {
         { duration: 440 },
       )
     }
+    if (combo > 1) get('#hint').insertAdjacentHTML('afterbegin', `<small class="chain">×${combo}</small>`)
     if (kind !== 'coins') {
       const popup = document.createElement('div')
       popup.className = 'hit-bonus ' + (kind === 'trap' && protectedHit ? 'shield' : kind)
-      popup.textContent = labels[kind]
+      popup.textContent = kind === 'vault' && !coins ? t.lockedVault :
+        labels[kind] + (kind in t.rare && coins ? ' +' + coins : '')
       popup.style.left = Math.max(25, Math.min(75, 50 + offset * 100)) + '%'
       this.root.append(popup)
       popup.animate([{ opacity: 1 }, { opacity: 1, offset: 0.65 }, { opacity: 0 }], {
@@ -278,13 +287,24 @@ export class HUD {
     ).onfinish = () => token.remove()
   }
 
+  boosts(save: SaveData) {
+    const price = boostPrice(save.currentWorldLevel)
+    this.menu(t.boosts, `<p>${t.oneRun}</p><div>${format(save.coins)} HC · ◆ ${save.gems ?? 0}</div>` +
+      boosts.map(key => `<div class="boost-row"><b>${t.boostNames[key]}</b>
+        <button data-action="buy-${key}" ${save.coins < price ? 'disabled' : ''}>${price} HC</button>
+        ${save.gems ? `<button data-action="gem-${key}">◆ 1</button>` : ''}
+        ${this.ads ? `<button data-action="watch-${key}">${t.ad}</button>` : ''}</div>`).join(''))
+  }
+
+  private values = glassValues(1, 1, 1)
   guide() {
+
     this.menu(
       t.guide,
-      `<p>${t.swipe} ${t.signals}</p><p>${t.evolveHint}</p><p>${t.wingsGuide}</p>
-      <div class="row gold">★ ${t.laneBonus}<span>+${balance.goldLaneReward} HC</span></div>
-      <div class="row trap">☠ ${t.trap}<span>−${balance.trapPenalty} ${t.power}</span></div>
-      <div class="row charge">ϟ ${t.charge}<span>+${balance.chargePower} ${t.power}</span></div>
+      `<p>${t.swipe} ${t.signals}</p><p>${t.evolveHint}</p><p>${t.wingsGuide}</p><p>${t.comboHelp}</p><p>${t.specials}</p><p>${t.perks}</p><p>${t.pairGuide}</p>
+      <div class="row gold">★ ${t.laneBonus}<span>+${this.values.gold} HC</span></div>
+      <div class="row trap">☠ ${t.trap}<span>−${this.values.trap} ${t.power}</span></div>
+      <div class="row charge">ϟ ${t.charge}<span>+${this.values.charge} ${t.power}</span></div>
       <div class="row shield">${t.shield}<span>${t.blockOne}</span></div>
       <div class="row">${t.empty}<span>${t.zero}</span></div>`,
     )
@@ -296,6 +316,7 @@ export class HUD {
   }
 
   settings(save: SaveData) {
+    const run = save.runs?.[save.currentWorldLevel]
     const toggles = ['musicEnabled', 'soundEnabled', 'lowGraphics'] as const
     this.menu(
       t.settings,
@@ -304,7 +325,7 @@ export class HUD {
           (k) =>
             `<label>${t[k]}<input type="checkbox" data-key="${k}" ${save[k] ? 'checked' : ''}></label>`,
         )
-        .join('') + `<div class="row">${t.language}<span>${t.english}</span></div>`,
+        .join('') + `<div class="row">${t.language}<span>${t.english}</span></div><div class="row">${t.runs}<span>${run?.wins ?? 0} / ${run?.attempts ?? 0}</span></div>`,
     )
   }
 
@@ -326,9 +347,13 @@ export class HUD {
 
   result(r: RoundResult, save: SaveData, record: boolean) {
     const doubled = save.lastBonusRoundId === save.lastSettledRoundId
-    const normal = r.normal * (doubled ? 2 : 1)
+    const factor = doubled ? 2 : 1
+    const triple = save.chestAd === save.lastSettledRoundId
+    const chestName = t.chestNames[[5,10,15,20,45,70,95,100].findIndex(n => r.world <= n)]
+    const chest = r.chest * (triple ? 3 : factor)
+    const normal = r.normal * factor
     const final = r.world === worlds.length
-    const earned = normal + r.bonus + r.laneBonus
+    const earned = (payout(r) - r.chest) * factor + chest
     const celebrate = r.completed && !this.dialog.open
     const title = r.completed ? (final ? t.allClear : t.complete) : t.out
     const world = worlds[r.world - 1]
@@ -348,10 +373,17 @@ export class HUD {
       </div>
       <div class="details">
       <div>${t.normal}<span>+${format(normal)}</span></div>
-      <div>${t.laneBonus}<span>+${format(r.laneBonus)}</span></div>
-      <div>${t.bonus}<span>+${format(r.bonus)}</span></div>
+      <div>${t.laneBonus}<span>+${format(r.laneBonus * factor)}</span></div>
+      <div>${t.bonus}<span>+${format(r.bonus * factor)}</span></div>
       </div>
-      ${this.ads && !doubled ? `<button data-action="double">${t.ad} · ${t.double}</button>` : ''}
+      <div class="extras">
+      ${r.extra ? `<div>${t.extra} +${format(r.extra * factor)}</div>` : ''}
+      ${r.perfect ? `<div>${t.perfect} +${format(r.perfect * factor)}</div>` : ''}
+      ${r.gems ? `<div>◆ +${r.gems}</div>` : ''}
+      ${chest ? `<div>🎁 ${chestName} · ${t.chest} +${format(chest)}</div>` : ''}
+      </div>
+      ${this.ads && !doubled && payout(r) > 0 ? `<button data-action="double">${t.ad} · 2× +${format(payout(r) - (triple ? r.chest : 0))} HC</button>` : ''}
+      ${this.ads && chest && !triple ? `<button data-action="triple">${t.ad} · 🎁 3× (+${format(3*r.chest-chest)})</button>` : ''}
       ${!r.completed ? `<button data-action="retry">${t.retry}</button>` : ''}`,
       'continue',
       r.world !== save.currentWorldLevel
