@@ -143,3 +143,7 @@ Tur öncesi takviye seçenekleri kaldırıldı. Camlar, kalıcı geliştirmeler 
 ## YouTube Playables adayı
 
 Ayrı Vite modu, SDK yaşam döngüsü ve kayıt bağlantısı, reklamsız menü ve tanıtım görselleri eklendi. Chromium WebGL testinde SDK taklidiyle başlangıç, duraklatma, ses komutları ve 200 altından 165 altına yükseltme kaydı doğrulandı. Resmi portal ve SDK ağına erişim yok. Gerçek cihaz ve platform doğrulaması bekliyor.
+
+## Platforma özgü reklamlar
+
+YouTube paketinde SDK ödüllü reklam desteği varsa altı ödül etkin. Yerel demo test akışı korundu. 15 test dosyası ve iki derleme geçti. Chromium SDK taklidinde iptal yükseltme vermedi, başarılı işlem 200 altını korudu. Gerçek reklam erişimi doğrulanmadı.

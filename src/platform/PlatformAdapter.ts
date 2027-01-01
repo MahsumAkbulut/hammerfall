@@ -1,6 +1,7 @@
 export type AdResult = 'completed' | 'cancelled' | 'unavailable' | 'error'
 
 export interface PlatformAdapter {
+  readonly previewAds?: boolean
   readonly supportsAds: boolean
   readonly store?: Pick<Storage, "getItem" | "setItem">
   readonly paused?: boolean

@@ -15,7 +15,10 @@ export class RewardService {
   private pending = false
   private lastDouble: string | null = null
 
-  constructor(adapter: PlatformAdapter) {
+  private readonly onUnavailable?: () => void
+
+  constructor(adapter: PlatformAdapter, onUnavailable?: () => void) {
+    this.onUnavailable = onUnavailable
     this.adapter = adapter
   }
 
@@ -41,8 +44,11 @@ export class RewardService {
     if (this.pending || !this.adapter.supportsAds) return false
     this.pending = true
     try {
-      return await this.adapter.showRewardedAd(placement) === 'completed'
+      const result = await this.adapter.showRewardedAd(placement)
+      if (result === 'error' || result === 'unavailable') this.onUnavailable?.()
+      return result === 'completed'
     } catch {
+      this.onUnavailable?.()
       return false
     } finally {
       this.pending = false

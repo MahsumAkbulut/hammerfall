@@ -1,6 +1,9 @@
-import type { PlatformAdapter } from './PlatformAdapter.ts'
+import type { AdResult, PlatformAdapter } from './PlatformAdapter.ts'
 
 interface Playables {
+  ads?: {
+    requestRewardedAd?(rewardId: string): Promise<boolean>
+  }
   game: {
     firstFrameReady(): void
     gameReady(): void
@@ -20,7 +23,9 @@ declare global {
 }
 
 export class YouTubeAdapter implements PlatformAdapter {
-  readonly supportsAds = false
+  get supportsAds() {
+    return typeof this.sdk?.ads?.requestRewardedAd === 'function'
+  }
   paused = false
   audioEnabled = false
   onChange?: () => void
@@ -76,5 +81,15 @@ export class YouTubeAdapter implements PlatformAdapter {
   ready() { this.sdk?.game.gameReady() }
   gameplayStart() {}
   gameplayStop() {}
-  async showRewardedAd() { return 'unavailable' as const }
+  async showRewardedAd(placement: string): Promise<AdResult> {
+    const ads = this.sdk?.ads
+    if (!ads?.requestRewardedAd) return 'unavailable'
+    try {
+      const earned = await ads.requestRewardedAd(placement)
+      if (earned === true) return 'completed'
+      return earned === false ? 'cancelled' : 'unavailable'
+    } catch {
+      return 'error'
+    }
+  }
 }

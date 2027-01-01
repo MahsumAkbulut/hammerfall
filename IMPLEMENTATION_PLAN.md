@@ -90,3 +90,5 @@ Cam kaplamaları mevcut malzemelerde çiziliyor. Kalkan ve darbe için iki nesne
 Tur öncesi Boosts menüsü ve bonusları kapsamdan çıkarıldı.
 
 YouTube Playables için ayrı derleme ve SDK bağlantısı eklendi. Yayın için portal erişimi, gerçek SDK doğrulaması ve inceleme gerekiyor.
+
+Her yayın hedefi ödüllü reklamları kendi PlatformAdapter uygulamasıyla yönetir. Test ödülleri yalnızca web demosunda sunulur.

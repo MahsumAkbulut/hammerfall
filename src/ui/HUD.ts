@@ -40,7 +40,9 @@ const stat = (save: SaveData, key: UpgradeKey) => {
 export class HUD {
   readonly root = get('main')
   readonly dialog: HTMLDialogElement
-  constructor(private ads: boolean) {
+  get adLabel() { return this.previewAds ? '▶ ' + t.test : t.ad }
+
+  constructor(private ads: boolean, private previewAds = false) {
     this.root.innerHTML = `
       <header>
         <div class="wallet"><div class="balance" aria-label="${t.coins}">${coin}<span id="coins"></span></div>
@@ -125,7 +127,7 @@ export class HUD {
         const offer = price !== null && price > save.coins && this.ads
         const attribute =
           offer
-            ? `class="reward-card" title="${t.watchUpgrade} · ${t.test}"`
+            ? `class="reward-card" title="${t.watchUpgrade}${this.previewAds ? ' · ' + t.test : ''}"`
             : price === null
             ? 'disabled'
             : price > save.coins
@@ -140,10 +142,10 @@ export class HUD {
           <span class="stat">${value}</span>
           ${progress(upgradeStep(save[`${key}Level`]), 'class="steps"')}
           <strong>${offer
-            ? `<span>${t.watchUpgrade}</span><small>${t.test}</small>`
+            ? `<span>${t.watchUpgrade}</span>${this.previewAds ? '<small>' + t.test + '</small>' : ''}`
             : price === null ? t.max : coin + format(price)}</strong>
         </button>
-        ${this.ads && !offer && price !== null ? `<button class="extra-offer" data-action="ad-${key}">${t.watchUpgrade}<small>${t.test}</small></button>` : ""}
+        ${this.ads && !offer && price !== null ? `<button class="extra-offer" data-action="ad-${key}">${t.watchUpgrade}${this.previewAds ? '<small>' + t.test + '</small>' : ''}</button>` : ""}
       </div>`
       })
       .join('')
@@ -377,8 +379,8 @@ export class HUD {
       ${r.gems ? `<div>◆ +${r.gems}</div>` : ''}
       ${chest ? `<div>🎁 ${chestName} · ${t.chest} +${format(chest)}</div>` : ''}
       </div>
-      ${this.ads && !doubled && payout(r) > 0 ? `<button data-action="double">${t.ad} · 2× +${format(payout(r) - (triple ? r.chest : 0))} HC</button>` : ''}
-      ${this.ads && chest && !triple ? `<button data-action="triple">${t.ad} · 🎁 3× (+${format(3*r.chest-chest)})</button>` : ''}
+      ${this.ads && !doubled && payout(r) > 0 ? `<button data-action="double">${this.adLabel} · 2× +${format(payout(r) - (triple ? r.chest : 0))} HC</button>` : ''}
+      ${this.ads && chest && !triple ? `<button data-action="triple">${this.adLabel} · 🎁 3× (+${format(3*r.chest-chest)})</button>` : ''}
       ${!r.completed ? `<button data-action="retry">${t.retry}</button>` : ''}`,
       'continue',
       r.world !== save.currentWorldLevel

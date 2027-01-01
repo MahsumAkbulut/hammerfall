@@ -40,3 +40,27 @@ test('Playables lifecycle, storage and load failure protection', async (t) => {
   await offline.init()
   assert.throws(() => offline.store.setItem('save', 'empty'))
 })
+
+test('YouTube grants only explicit SDK rewards and never simulates a missing ad', async (t) => {
+  globalThis.window = { ytgame: {} }
+  t.after(() => { delete globalThis.window })
+  const adapter = new YouTubeAdapter()
+  assert.equal(await adapter.showRewardedAd('double'), 'unavailable')
+  const ids = []
+  let response = false
+  window.ytgame.ads = { requestRewardedAd: async id => {
+    ids.push(id)
+    return response
+  }}
+  assert.equal(adapter.supportsAds, true)
+  assert.equal(await adapter.showRewardedAd('revive'), 'cancelled')
+  response = { completed: false }
+  assert.equal(await adapter.showRewardedAd('double'), 'unavailable')
+  response = true
+  for (const id of ['upgrade-power', 'upgrade-income', 'upgrade-wings', 'chest']) {
+    assert.equal(await adapter.showRewardedAd(id), 'completed')
+  }
+  assert.deepEqual(ids, ['revive', 'double', 'upgrade-power', 'upgrade-income', 'upgrade-wings', 'chest'])
+  window.ytgame.ads.requestRewardedAd = async () => { throw Error() }
+  assert.equal(await adapter.showRewardedAd('double'), 'error')
+})

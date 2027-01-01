@@ -2,6 +2,7 @@ import { en } from '../i18n/en.ts'
 import type { AdResult, PlatformAdapter } from './PlatformAdapter.ts'
 
 export class LocalAdapter implements PlatformAdapter {
+  readonly previewAds = true
   readonly supportsAds: boolean
   constructor(preview = false) { this.supportsAds = preview }
 

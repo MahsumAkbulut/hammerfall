@@ -39,9 +39,19 @@ export class Game {
   constructor(private platform: PlatformAdapter) {
     this.storage = new SaveService(platform.store)
     this.save = this.storage.load()
-    this.hud = new HUD(platform.supportsAds)
+    this.hud = new HUD(platform.supportsAds, platform.previewAds)
     this.scene = new SceneManager(() => this.hud.dialog.open)
-    this.rewards = new RewardService(platform)
+    this.rewards = new RewardService(platform, () => {
+      if (!this.hud.dialog.open) return this.hud.flash(t.adUnavailable)
+      let status = this.hud.dialog.querySelector('[data-ad-error]')
+      if (!status) {
+        status = document.createElement('p')
+        status.setAttribute('data-ad-error', '')
+        status.setAttribute('role', 'status')
+        this.hud.dialog.append(status)
+      }
+      status.textContent = t.adUnavailable
+    })
   }
 
   start() {
@@ -170,7 +180,7 @@ export class Game {
       if (!scored.completed && this.platform.supportsAds && reviveAt < 0 &&
           scored.broken * 2 >= worlds[round.world - 1].boxes) {
         this.phase = 'OFFER'
-        this.hud.menu(t.out, `<p>${t.revive}</p><button data-action="revive">${t.ad} · +30%</button>`, 'bank', t.bank)
+        this.hud.menu(t.out, `<p>${t.revive}</p><button data-action="revive">${this.hud.adLabel} · +30%</button>`, 'bank', t.bank)
         this.resolveOffer = resume => {
           this.resolveOffer = undefined
           if (!resume) return bank()
@@ -318,7 +328,8 @@ export class Game {
         const next = triple
           ? await this.rewards.triple(this.save, this.round, this.save.lastSettledRoundId)
           : await this.rewards.double(this.save, this.round, this.save.lastSettledRoundId)
-        if (next !== this.save) this.commit(next)
+        if (next === this.save) return
+        this.commit(next)
         this.hud.result(this.round, this.save, this.record)
       }
     } finally {
