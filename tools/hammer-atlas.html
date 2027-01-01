@@ -1,0 +1,46 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Hammer Fall · Collection artwork</title>
+<a download="hammers.webp">Download hammers.webp</a>
+<script type="module">
+  import {
+    Box3,
+    DirectionalLight,
+    HemisphereLight,
+    OrthographicCamera,
+    Scene,
+    Vector3,
+    WebGLRenderer,
+  } from 'three'
+  import { tiers } from '../src/config/hammerTiers.ts'
+  import { createHammer } from '../src/scene/Hammer.ts'
+
+  // Bake once from the playable models. The in-game collection needs no additional WebGL contexts.
+  const columns = 3
+  const rows = Math.ceil(tiers.length / columns)
+  const size = 192
+  const scene = new Scene()
+  const key = new DirectionalLight(0xffedd3, 2.1)
+  key.position.set(-4, 7, 5)
+  const rim = new DirectionalLight(0xffd68f, 2.6)
+  rim.position.set(2, 4, -5)
+  scene.add(key, rim, new HemisphereLight(0xfff6ff, 0xbb99e0, 1.9))
+  const camera = new OrthographicCamera(0, columns, rows, 0, 0.1, 20)
+  camera.position.z = 5
+  for (let i = 0; i < tiers.length; i++) {
+    const hammer = createHammer(i)
+    hammer.rotation.set(0.22, -0.43, 0.87, 'YXZ')
+    const bounds = new Box3().setFromObject(hammer, true)
+    const { x, y } = bounds.getSize(new Vector3())
+    const scale = 0.94 / Math.max(x, y)
+    hammer.scale.setScalar(scale)
+    hammer.position.set((i % columns) + 0.5, rows - Math.floor(i / columns) - 0.5, 0)
+    hammer.position.addScaledVector(bounds.getCenter(new Vector3()), -scale)
+    scene.add(hammer)
+  }
+  const renderer = new WebGLRenderer({ alpha: true, antialias: true })
+  renderer.setSize(columns * size, rows * size)
+  document.body.append(renderer.domElement)
+  renderer.render(scene, camera)
+  document.querySelector('a').href = renderer.domElement.toDataURL('image/webp', 0.94)
+</script>

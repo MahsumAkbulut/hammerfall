@@ -1,0 +1,255 @@
+dialog:has(.victory) {
+  background: radial-gradient(ellipse at 50% 0, #4c4c95, #312954 51%, #211c41);
+  border-color: #ffcf55;
+}
+.victory {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  height: 4.4rem;
+  pointer-events: none;
+  color: #ffdd41;
+  text-shadow:
+    0 0.13em #ba5916,
+    0 0 0.8rem #ffac3d;
+  font-size: 1.7rem;
+}
+.victory::before {
+  content: '';
+  position: absolute;
+  width: 12rem;
+  aspect-ratio: 1;
+  background: repeating-conic-gradient(#ffec7e77 0deg 8deg, transparent 9deg 23deg);
+  mask-image: radial-gradient(#000 3%, transparent 69%);
+}
+.victory span:first-child {
+  transform: rotate(-15deg);
+}
+.victory span:nth-child(3) {
+  transform: rotate(15deg);
+}
+.victory svg {
+  width: 4.9rem;
+  height: 4.9rem;
+  margin: 0 0.5rem;
+  filter: drop-shadow(0 3px #b35a14) drop-shadow(0 0 0.5rem #ffbf25a6);
+}
+.victory i {
+  position: absolute;
+  width: 0.36rem;
+  height: 0.63rem;
+  background: #ffdb42;
+  border-radius: 0.1rem;
+}
+.victory i:nth-child(3n) {
+  background: #61f0ff;
+}
+.victory i:nth-child(3n + 1) {
+  background: #ff78b9;
+}
+.victory i:nth-child(5n) {
+  background: #bffd67;
+}
+.victory.pop svg {
+  animation: trophy 0.72s ease-out;
+}
+.victory.pop::before {
+  animation: rays 1.4s ease-out;
+}
+@keyframes trophy {
+  0% {
+    transform: scale(0.2) rotate(-20deg);
+  }
+  50% {
+    transform: scale(1.17) rotate(9deg);
+  }
+  75% {
+    transform: scale(0.94) rotate(-4deg);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes rays {
+  from {
+    transform: scale(0.4) rotate(-60deg);
+    opacity: 0;
+  }
+  45% {
+    opacity: 1;
+  }
+  to {
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+dialog:has(.outcome) {
+  width: min(93vw, 23rem);
+  padding: 1rem 1.1rem;
+}
+dialog:has(.outcome) h1 {
+  margin: 0.3em 0 0.17em;
+  line-height: 1.04;
+  font-size: 1.84rem;
+}
+dialog:has(.victory) h1 {
+  color: #ffe773;
+}
+.outcome {
+  color: #ffb691;
+  font-size: 0.96rem;
+}
+.victory ~ .outcome {
+  color: #c8d5ff;
+}
+.payout {
+  display: flex;
+  justify-content: space-evenly;
+  align-items: center;
+  position: relative;
+  background: #19173f;
+  border-radius: 0.9rem;
+  padding: 0.67rem 0.2rem;
+  margin: 0.74rem auto;
+}
+.payout .total {
+  font-size: 1.64rem;
+  margin: 0;
+}
+.bank {
+  font-size: 0.74rem;
+  color: #bbc2e7;
+}
+.bank > span {
+  display: flex;
+  align-items: center;
+  gap: 0.48rem;
+  color: white;
+  font-size: 1.08rem;
+  margin-top: 0.2em;
+}
+.bank .coin {
+  font-size: 0.82em;
+}
+.payout .transfer {
+  position: absolute;
+  font-size: 1.64rem;
+}
+.results,
+.details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.32rem;
+}
+.results > div {
+  font-size: 0.8rem;
+  background: #ffffff12;
+  padding: 0.44rem;
+  border-radius: 0.55rem;
+  color: #cdd6ff;
+}
+.results span,
+.details span {
+  display: block;
+  text-transform: none;
+  color: white;
+  font-size: 1.3rem;
+}
+.details {
+  grid-template-columns: repeat(3, 1fr);
+  align-items: end;
+  margin-top: 0.75rem;
+  color: #d7d9ff;
+  font-size: 0.7rem;
+}
+.details span {
+  color: #ffdc5c;
+  font-size: 0.95rem;
+  margin-top: 0.12rem;
+}
+dialog:has(.outcome) .primary {
+  margin: 0.72rem auto 0.22rem;
+}
+dialog [data-action='retry'],
+dialog [data-action='double'] {
+  margin: 0.65rem auto 0;
+  width: 100%;
+  min-height: 44px;
+  background: #345aa2;
+  border-radius: 0.82rem;
+  box-shadow: var(--edge);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .victory.pop ~ h1 {
+    animation: reveal 0.28s ease-out backwards;
+  }
+  .victory.pop ~ .payout {
+    animation: reveal 0.22s 0.16s ease-out backwards;
+  }
+  .victory.pop ~ :is(.results, .details) {
+    animation: reveal 0.27s 0.66s ease-out backwards;
+  }
+  .victory.pop ~ button {
+    animation: reveal 0.26s 0.83s ease-out backwards;
+  }
+  @keyframes reveal {
+    from {
+      opacity: 0;
+      translate: 0 0.56rem;
+      scale: 0.9;
+    }
+    to {
+      opacity: 1;
+      translate: 0;
+      scale: 1;
+    }
+  }
+}
+@media (max-height: 530px) and (orientation: landscape) {
+  dialog:has(.outcome) {
+    width: min(94vw, 38rem);
+    padding: 0.7rem;
+  }
+  dialog:has(.outcome) h1 {
+    margin: 0;
+    font-size: 1.48rem;
+  }
+  .victory {
+    float: left;
+    height: 2.66rem;
+    margin-left: 1rem;
+    font-size: 1rem;
+  }
+  .victory svg {
+    width: 2.6rem;
+    height: 2.6rem;
+  }
+  .payout {
+    clear: both;
+    margin: 0.45rem 0;
+    padding: 0.28rem;
+  }
+  .payout .total {
+    font-size: 1.3rem;
+  }
+  .results {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .results > div {
+    padding: 0.25rem;
+  }
+  .details {
+    margin-top: 0.32rem;
+  }
+  dialog:has(.outcome) .primary {
+    height: 44px;
+    margin-top: 0.5rem;
+  }
+  dialog:has([data-action='retry']) button {
+    display: inline-flex;
+    width: 46%;
+    margin: 0.64rem 1% 0.1rem;
+    vertical-align: middle;
+  }
+}

@@ -1,0 +1,153 @@
+dialog:has(.worlds) {
+  width: min(96vw, 39rem);
+  padding: 0.9rem;
+}
+.level-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #181638b3;
+  border-radius: 0.7rem;
+  font-size: 0.94rem;
+  padding: 0.4rem 0.8rem;
+  text-shadow: var(--stroke);
+}
+.level-summary span {
+  display: flex;
+  align-items: center;
+  gap: 0.38rem;
+}
+.level-summary span:first-child {
+  color: #ffdf55;
+}
+dialog .worlds {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.58rem;
+  max-height: min(26rem, 90dvh - 14rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.25rem;
+  margin-top: 0.5rem;
+  scrollbar-width: thin;
+  scrollbar-color: #958ac7 #221e43;
+}
+.worlds:focus-visible {
+  outline: 2px solid #c1ddff;
+}
+.worlds button {
+  position: relative;
+  display: block;
+  background: #18163c;
+  border: 0.12rem solid #8985c6;
+  box-shadow: 0 2px #13102f;
+  border-radius: 0.8rem;
+  overflow: hidden;
+  outline-offset: 1px;
+  text-shadow: 0 2px #13102f;
+  font-size: 1.08rem;
+}
+.worlds button:disabled {
+  color: #e3dfff;
+  border-color: #514c7e;
+}
+.worlds button[aria-current] {
+  background: linear-gradient(#20458c, #154799);
+  border-color: #ffde60;
+  box-shadow:
+    0 2px #bf681a,
+    0 0 0.32rem #ffd4478f;
+}
+.level-view {
+  display: block;
+  aspect-ratio: 1.5;
+}
+.level-view canvas {
+  position: static;
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.worlds :disabled .level-view {
+  opacity: 0.82;
+}
+.level-id,
+.level-lock,
+.level-done {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  top: 0.26rem;
+  min-width: 1.5rem;
+  height: 1.5rem;
+  padding-inline: 0.29rem;
+  background: #161737c9;
+  border-radius: 0.48rem;
+}
+.level-id {
+  left: 0.26rem;
+}
+.worlds [aria-current] .level-id {
+  background: #ffdf55;
+  color: #492d17;
+  text-shadow: 0 1px #fff6c7;
+}
+.level-lock,
+.level-done {
+  right: 0.26rem;
+  border-radius: 50%;
+}
+.level-done {
+  background: #14735e;
+}
+.worlds svg {
+  width: 1.03rem;
+  height: 1.03rem;
+}
+.worlds small {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.34rem;
+  font-size: 0.88rem;
+  padding: 0.24rem 0.05rem;
+  text-transform: none;
+}
+@media (max-width: 780px) {
+  dialog .worlds {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (max-width: 520px) {
+  dialog:has(.worlds) {
+    padding: 0.72rem;
+  }
+  dialog .worlds {
+    gap: 0.42rem;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .worlds button:last-child:nth-child(3n + 1) {
+    grid-column: 2;
+  }
+  .worlds small {
+    font-size: 0.83rem;
+  }
+}
+@media (max-height: 530px) {
+  dialog:has(.worlds) {
+    padding: 0.58rem;
+  }
+  dialog:has(.worlds) h1 {
+    margin: 0 0 0.3rem;
+    font-size: 1.42rem;
+  }
+  dialog:has(.worlds) .primary {
+    margin-top: 0.45rem;
+    height: 44px;
+  }
+  dialog .worlds {
+    max-height: max(6.25rem, 90dvh - 10.8rem);
+    margin-top: 0.28rem;
+  }
+}

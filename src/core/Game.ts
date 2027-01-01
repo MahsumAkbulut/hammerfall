@@ -1,0 +1,276 @@
+import {
+  settleRound,
+  stats,
+  cost,
+  upgrade,
+  tierIndex,
+  tiers,
+  worlds,
+  type RoundResult,
+  type SaveData,
+  type UpgradeKey,
+} from './GameState'
+import { en as t } from '../i18n/en'
+import { jarLayout, type JarKind } from './Lanes'
+import { resistanceAt, resolvePath, startStrike } from './RoundResolver'
+import { SceneManager } from '../scene/SceneManager'
+import { SaveService } from '../services/SaveService'
+import { AudioService } from '../services/AudioService'
+import { RewardService } from '../services/RewardService'
+import type { PlatformAdapter } from '../platform/PlatformAdapter'
+import { HUD } from '../ui/HUD'
+
+type Phase = 'LOADING' | 'READY' | 'EVOLVING' | 'STRIKING' | 'RESULT' | 'AD_PLAYING'
+
+export class Game {
+  private phase: Phase = 'LOADING'
+  private storage = new SaveService()
+  private save = this.storage.load()
+  private scene: SceneManager
+  private audio = new AudioService()
+  private hud: HUD
+  private rewards: RewardService
+  private round?: RoundResult
+  private record = false
+
+  constructor(private platform: PlatformAdapter) {
+    this.hud = new HUD(platform.supportsAds)
+    this.scene = new SceneManager(() => this.hud.dialog.open)
+    this.rewards = new RewardService(platform)
+  }
+
+  start() {
+    this.ready()
+    document.addEventListener('visibilitychange', () => this.pause())
+    const canvas = document.querySelector<HTMLCanvasElement>('#play')!
+    let gesture: { x: number; id: number } | undefined
+    canvas.addEventListener('pointerdown', (pointer) => {
+      if (this.phase !== 'STRIKING' || !pointer.isPrimary || pointer.button !== 0) return
+      gesture = { x: pointer.clientX, id: pointer.pointerId }
+      canvas.setPointerCapture(pointer.pointerId)
+    })
+    const steer = (pointer: PointerEvent) => {
+      if (gesture?.id !== pointer.pointerId) return
+      const delta = pointer.clientX - gesture.x
+      const swipe = Math.abs(delta) > 24
+      if (!swipe && pointer.type !== 'pointerup') return
+      this.move((swipe ? delta : pointer.clientX - innerWidth / 2) < 0 ? -1 : 1)
+      gesture = undefined
+    }
+    canvas.addEventListener('pointermove', steer)
+    canvas.addEventListener('pointerup', steer)
+    canvas.addEventListener('pointercancel', () => {
+      gesture = undefined
+    })
+    document.addEventListener('click', (event) => {
+      if (document.hidden || this.phase === 'AD_PLAYING') return
+      const target = event.target as HTMLElement
+      const action = target.closest('button')?.dataset.action
+      this.audio.sync(this.save, true)
+      if (target.id === 'play') this.strike()
+      else if (action) this.act(action)
+    })
+    document.addEventListener('keydown', (event) => {
+      if (
+        this.phase === 'STRIKING' &&
+        ['ArrowLeft', 'ArrowRight', 'KeyA', 'KeyD'].includes(event.code)
+      ) {
+        event.preventDefault()
+        if (!event.repeat) this.move(event.code === 'ArrowLeft' || event.code === 'KeyA' ? -1 : 1)
+        return
+      }
+      if (![' ', 'Enter'].includes(event.key)) return
+      if (event.repeat) {
+        event.preventDefault()
+        return
+      }
+      if (this.hud.dialog.open || event.target instanceof HTMLButtonElement) return
+      event.preventDefault()
+      this.audio.sync(this.save, true)
+      this.strike()
+    })
+    this.hud.dialog.oncancel = (event) => {
+      if (this.phase !== 'READY') event.preventDefault()
+    }
+    this.hud.dialog.onchange = (event) => {
+      const input = event.target as HTMLInputElement
+      const key = input.dataset.key
+      if (this.phase !== 'READY' || !key) return
+      this.commit({ ...this.save, [key]: input.checked })
+      this.audio.sync(this.save, true)
+      this.scene.reset(this.save)
+    }
+  }
+
+  private move(direction: -1 | 1) {
+    if (this.phase !== 'STRIKING' || document.hidden) return
+    this.scene.move(direction)
+  }
+
+  private pause() {
+    const paused = document.hidden || this.phase === 'AD_PLAYING'
+    this.scene.pause(paused)
+    this.audio.pause(paused, this.save)
+    if (this.phase === 'STRIKING') {
+      if (paused) this.platform.gameplayStop()
+      else this.platform.gameplayStart()
+    }
+  }
+
+  private commit(save: SaveData) {
+    this.save = save
+    this.hud.wallet(save, this.storage.write(save))
+  }
+
+  private ready(arriving = false) {
+    this.phase = 'READY'
+    this.round = undefined
+    this.scene.rewind()
+    this.scene.reset(this.save, arriving)
+    this.hud.ready(this.save, arriving)
+    this.hud.wallet(this.save, this.storage.available)
+  }
+
+  private strike() {
+    if (this.phase !== 'READY' || this.hud.dialog.open || document.hidden) return
+    this.phase = 'STRIKING'
+    this.platform.gameplayStart()
+    const round = startStrike(this.save)
+    let scored = resolvePath(this.save, round.power, round.critical, [])
+    this.hud.startRound(round.power)
+    const layout = jarLayout(this.save)
+    const choices: JarKind[] = []
+    if (round.critical) {
+      this.hud.root.classList.add('charged')
+      this.hud.flash(t.hit)
+      this.audio.effect('pickup', 1.45)
+    }
+    // resolvePath reports all glass broken before the landing. Keep that score
+    // provisional until contact, or settle a failed strike after its recoil.
+    const settle = () => {
+      this.round = scored
+      this.record = scored.broken > (this.save.bestDepthByLevel[round.world] ?? 0)
+      this.commit(settleRound(this.save, scored, Date.now() + '-' + this.save.totalRounds))
+    }
+    this.scene.play(
+      round.power,
+      round.critical,
+      (index, lane, offset) => {
+        const kind = layout[index][lane + 1]
+        choices.push(kind)
+        const previous = scored
+        scored = resolvePath(this.save, round.power, round.critical, choices)
+        if (scored.broken === index) {
+          this.hud.stop(scored.remaining, resistanceAt(round.world, index))
+          this.audio.effect('stop')
+          return scored
+        }
+        this.hud.power(scored.remaining, scored.shielded)
+        this.audio.impact(kind, !!scored.blockedTrap, round.critical)
+        this.hud.hit(
+          scored.broken,
+          worlds[round.world - 1].boxes,
+          offset,
+          kind,
+          scored.blockedTrap ?? false,
+          scored.normal - previous.normal + scored.laneBonus - previous.laneBonus,
+        )
+        const point = scored.checkpoints.find((p) => p.depth === scored.broken)
+        if (point) this.hud.flash('+' + point.bonus + ' HC', 760)
+        if (scored.completed) this.hud.root.classList.add('landing')
+        return scored
+      },
+      () => {
+        settle()
+        this.audio.impact('landing', false, false)
+        this.hud.root.classList.add('landed')
+      },
+      () => {
+        if (!scored.completed) settle()
+        this.platform.gameplayStop()
+        this.phase = 'RESULT'
+        this.hud.root.classList.remove('charged')
+        if (scored.normal + scored.bonus > 0) this.audio.effect('pickup')
+        this.hud.result(scored, this.save, this.record)
+      },
+    )
+  }
+
+  private act(action: string) {
+    if (this.phase === 'RESULT') {
+      if (action === 'continue')
+        this.ready(this.round?.completed && this.round.world !== this.save.currentWorldLevel)
+      if (action === 'retry' && this.round && !this.round.completed) {
+        this.ready()
+        this.strike()
+      }
+      if (action === 'double') void this.ad()
+      return
+    }
+    if (this.phase !== 'READY') return
+    if (action === 'smash') this.strike()
+    if (action === 'levels') this.hud.levels(this.save)
+    if (action === 'collection') this.hud.collection(this.save)
+    if (action === 'settings') this.hud.settings(this.save)
+    if (action === 'guide') this.hud.guide()
+    if (action === 'close') this.hud.dialog.close()
+    if (action.startsWith('world-')) {
+      const level = Number(action.slice(6))
+      if (worlds[level - 1] && level <= this.save.highestUnlockedWorldLevel) {
+        this.commit({ ...this.save, currentWorldLevel: level })
+        this.ready()
+      }
+    }
+    if (action === 'income' || action === 'power' || action === 'critical') {
+      const price = cost(this.save, action)
+      if (price !== null && price > this.save.coins) this.hud.shortfall(action, price - this.save.coins)
+      else this.buy(upgrade(this.save, action))
+    }
+    if (action.startsWith('ad-')) void this.ad(action.slice(3) as UpgradeKey)
+  }
+
+  private buy(next: SaveData) {
+    if (next === this.save) return
+    const key =
+      next.powerLevel !== this.save.powerLevel
+        ? 'power'
+        : next.incomeLevel !== this.save.incomeLevel
+          ? 'income'
+          : 'critical'
+    const tier = tierIndex(next.powerLevel)
+    const evolved = tier !== tierIndex(this.save.powerLevel)
+    this.commit(next)
+    this.audio.effect('pickup', evolved ? 1.5 : 1.18)
+    if (!evolved) {
+      this.ready()
+      this.hud.purchased(key)
+      return
+    }
+    this.phase = 'EVOLVING'
+    this.hud.ready(next)
+    this.hud.evolving(tiers[tier])
+    this.hud.purchased(key)
+    this.scene.evolve(tier, stats(next).power, () => {
+      this.hud.finishEvolution()
+      this.phase = 'READY'
+    })
+  }
+
+  private async ad(key?: UpgradeKey) {
+    if (!this.platform.supportsAds) return
+    const previous = this.phase
+    this.phase = 'AD_PLAYING'
+    this.pause()
+    try {
+      if (key) this.buy(await this.rewards.freeUpgrade(this.save, key))
+      else if (this.round && this.save.lastSettledRoundId) {
+        const next = await this.rewards.double(this.save, this.round, this.save.lastSettledRoundId)
+        if (next !== this.save) this.commit(next)
+        this.hud.result(this.round, this.save, this.record)
+      }
+    } finally {
+      if (this.phase === 'AD_PLAYING') this.phase = previous
+      this.pause()
+    }
+  }
+}
