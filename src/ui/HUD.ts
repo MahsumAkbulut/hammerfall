@@ -143,6 +143,7 @@ export class HUD {
             ? `<span>${t.watchUpgrade}</span><small>${t.test}</small>`
             : price === null ? t.max : coin + format(price)}</strong>
         </button>
+        ${this.ads && !offer && price !== null ? `<button class="extra-offer" data-action="ad-${key}">${t.watchUpgrade}<small>${t.test}</small></button>` : ""}
       </div>`
       })
       .join('')

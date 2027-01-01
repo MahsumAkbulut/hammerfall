@@ -128,3 +128,6 @@ Altın yetersizse ve test hakkı varsa tüm kart +1 teklifini açar. 360×740 Ch
 
 ### Teklif sınırları
 Eski sayaçlar yok sayılıyor. 14 test dosyası ve üretim derlemesi geçti. Chromium mobil önizlemede her kart beş kez yükseltildi ve Boost açıklamaları doğrulandı.
+
+### Sınırsız yükseltme
+Altın yeterliyken de ayrı TEST seçeneği görünür. Tarayıcı onayı oyun içi pencereye taşındı. Eski hakları tükenmiş kayıtta her kartta altı dokunmatik yükseltme ve üçüncü onay sonrası yeniden yükleme ile 1→7 ve 50 HC bakiyenin korunması doğrulandı.

@@ -1099,3 +1099,10 @@ dialog button[data-action="double"],dialog button[data-action="triple"],dialog b
 .boost-row b { flex: 1 0 100%; text-align: left }
 .boost-row small { display: block; font: 500 .8rem/1.4 system-ui; color: #d7e8ff; text-transform: none }
 .boost-row button { flex: 1 }
+.extra-offer {
+  width: 100%; min-height: 44px; margin-top: .38rem; flex-direction: column;
+  background: linear-gradient(#6844cb,#37237d); border: 1px solid #b995ff;
+  border-radius: .65rem; font-size: min(.94rem,3.5vw); text-shadow: 0 1px 2px #1c0d51;
+}
+.extra-offer small { color: #ffe780 }
+.reward-preview .skip-preview { width: 100%; min-height: 44px; margin-top: .55rem; background: #37376d; border-radius: .7rem }
