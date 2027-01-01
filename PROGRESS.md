@@ -131,3 +131,7 @@ Eski sayaçlar yok sayılıyor. 14 test dosyası ve üretim derlemesi geçti. Ch
 
 ### Sınırsız yükseltme
 Altın yeterliyken de ayrı TEST seçeneği görünür. Tarayıcı onayı oyun içi pencereye taşındı. Eski hakları tükenmiş kayıtta her kartta altı dokunmatik yükseltme ve üçüncü onay sonrası yeniden yükleme ile 1→7 ve 50 HC bakiyenin korunması doğrulandı.
+
+## Cam kaplamaları ve kalkan
+
+Para camlarına altın köşeler, boş cama sedefli yansımalar eklendi. Kalkan küresi tur durumunu izliyor. Darbe dalgaları cam türüne göre değişiyor. Buz camı ve yavaşlatma kaldırıldı. 14 test dosyası, üretim derlemesi ve mobil boyutta Chromium WebGL kontrolü geçti.

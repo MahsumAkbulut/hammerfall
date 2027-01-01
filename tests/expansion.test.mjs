@@ -68,11 +68,11 @@ test('special glass unlocks, double hazards and unique effects', () => {
   for (const {level} of worlds) {
     const layout = jarLayout({...fresh,currentWorldLevel:level})
     assert.equal(layout.filter(row=>row.filter(k=>k==='trap').length===2).length,Math.floor(level/20))
-    for (const [i,kind] of specialGlass.entries()) if (level < (i+1)*10) assert.ok(!layout.flat().includes(kind))
+    for (const [i,kind] of specialGlass.entries()) if (level < [10,20,30,50,60,70][i]) assert.ok(!layout.flat().includes(kind))
   }
   const play = (...kinds) => resolvePath(fresh,100,kinds)
   assert.equal(play('gem').gems,1)
-  assert.equal(play('ice').slow,true)
+  assert.ok(!specialGlass.includes('ice'))
   assert.ok(play('gold','vault').extra > play('vault').extra)
   assert.ok(play('magnet','empty').extra > 0)
   assert.equal(play('bomb').extra,6)
@@ -88,4 +88,14 @@ test('fiftieth wings tier reduces the first hit only and the save preserves loca
   const won = settleRound(save,resolveRound(save),'won')
   const stored = new SaveService({getItem:()=>JSON.stringify(won)}).load()
   assert.deepEqual(stored.runs[1],{attempts:1,wins:1})
+})
+
+test('shield persists across pickups and breaks on exactly one trap', () => {
+  const kinds = ['shield', 'coins']
+  assert.equal(resolvePath(fresh, 100, kinds).shielded, true)
+  const blocked = resolvePath(fresh, 100, [...kinds, 'trap'])
+  assert.equal(blocked.lastKind, 'trap')
+  assert.equal(blocked.blockedTrap, true)
+  assert.equal(blocked.shielded, false)
+  assert.equal(resolvePath(fresh, 100, [...kinds, 'trap', 'trap']).blockedTrap, false)
 })

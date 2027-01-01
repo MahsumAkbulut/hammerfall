@@ -1,3 +1,4 @@
+import { PickupEffects } from './PickupEffects.ts'
 import { pairColors } from "../config/balance"
 import { createWings } from './Wings'
 import { planSteer, sampleSteer } from './Flip'
@@ -33,6 +34,7 @@ export class SceneManager {
   private sky = document.querySelector<HTMLCanvasElement>('#sky')!
   private landscapeLevel = 0
   private scene = new Scene()
+  private pickups = new PickupEffects(this.scene)
   private renderer = new WebGLRenderer({
     canvas: document.querySelector('#play')!,
     alpha: true,
@@ -182,8 +184,10 @@ export class SceneManager {
     onImpact: (index: number, lane: number, offset: number) => RoundResult,
     onLand: () => void,
     done: () => void,
+    shield = false,
   ) {
     this.arrival = 0
+    this.pickups.reset(shield)
     this.course.setPower(power, false)
     this.ripple.material.color.setHex(this.trailColor)
     this.motion = {
@@ -202,6 +206,7 @@ export class SceneManager {
     const m = this.motion
     if (!m || m.stoppedAt === undefined || m.landing) return
     m.done = done
+    this.pickups.reset(true)
     m.stoppedAt = undefined
     m.flip = undefined
     m.interval = 1
@@ -293,6 +298,7 @@ export class SceneManager {
         const result = motion.onImpact(row, motion.lane, (hitX * zoom) / (this.camera.right * 2))
         if (result.broken > row) {
           this.course.setPower(result.remaining, result.combo >= 1.75)
+          this.pickups.hit(result, this.time)
           this.course.breakBox(row, motion.lane, result.blockedTrap)
           motion.hits++
         } else this.course.crackBox(row, motion.lane)
@@ -300,7 +306,7 @@ export class SceneManager {
           motion.stoppedAt = motion.nextImpact
           if (result.completed) motion.landing = new Landing(reduced.matches)
         } else {
-          motion.interval = flightTime(this.landscapeLevel, row) * (result.slow ? 1.35 : 1)
+          motion.interval = flightTime(this.landscapeLevel, row)
           motion.nextImpact += motion.interval
         }
         const rebound = motion.flip?.rebound
@@ -415,10 +421,12 @@ export class SceneManager {
     if (motion) this.energy.update(this.hammer.position, this.time, this.trailColor,
       speed, arc, this.ripple.position, this.shake, this.low, reduced.matches, this.hammer.quaternion)
     scrollLandscape(descent + arriving * 0.84, speed)
+    this.pickups.update(this.hammer, this.time, reduced.matches)
     this.renderer.render(this.scene, this.camera)
   }
 
   rewind() {
+    this.pickups.reset(false)
     this.energy.reset()
     this.motion = undefined
   }

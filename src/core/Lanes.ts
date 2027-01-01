@@ -33,7 +33,7 @@ export function jarLayout(save: SaveData): JarKind[][] {
   let remainingTraps = world.traps - 3 - Number(tutorial)
   let doubles = doubleRows(world.level)
   let rare = 0
-  const unlocked = Math.min(specialGlass.length, Math.floor(world.level / 10))
+  const unlocked = Math.min(specialGlass.length, Math.floor(world.level / 10) - Number(world.level >= 40))
   return Array.from({ length: world.boxes }, (_, row): JarKind[] => {
     if (row === 0) return ['gold', 'coins', tutorial ? 'trap' : 'empty']
     if (tutorial && row === 1) return ['empty', 'charge', 'gold']

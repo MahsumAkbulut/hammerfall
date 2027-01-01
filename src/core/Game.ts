@@ -221,6 +221,7 @@ export class Game {
         this.hud.root.classList.add('landed')
       },
       finish,
+      scored.shielded,
     )
   }
 

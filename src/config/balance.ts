@@ -42,9 +42,9 @@ export const limits = {
   wings: balance.wings.levels,
 } as const
 
-export const boosts = ['shield', 'power', 'rush', 'magnet', 'slow'] as const
+export const boosts = ['shield', 'power', 'rush', 'magnet'] as const
 export type Boost = typeof boosts[number]
-export const specialGlass = ['gem','magnet','bomb','ice','rainbow','vault','heart'] as const
+export const specialGlass = ['gem','magnet','bomb','rainbow','vault','heart'] as const
 export const boostPrice = (world: number) => 25 + world * 8
 export const doubleRows = (world: number) => Math.floor(world / 20)
 export function glassValues(world: number, wings: number, power: number) {

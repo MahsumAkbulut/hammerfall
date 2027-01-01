@@ -87,6 +87,7 @@ function fillChest(geometry: BufferGeometry, material: MeshBasicMaterial, varian
   function place(x: number, y: number, z: number, pitch: number, yaw: number, roll: number) {
     temp.position.set(x, y, z)
     temp.rotation.set(pitch, yaw, roll, 'YXZ')
+    temp.scale.setScalar(count === 4 || count === 5 ? 1.16 : 1)
     temp.updateMatrix()
     coins.setMatrixAt(count++, temp.matrix)
   }
@@ -99,16 +100,16 @@ function fillChest(geometry: BufferGeometry, material: MeshBasicMaterial, varian
 
   // The first six instances are the entire blue chest. Gold reveals the rest.
   stack(0, 0, 4)
-  place(-0.72, -0.24, 0.71, 1.14, -0.17, -0.27)
-  place(0.72, -0.24, 0.71, 1.29, 0.26, 0.28)
+  place(-0.76, -0.19, 0.71, 1.34, -0.17, -0.11)
+  place(0.76, -0.19, 0.71, 1.34, 0.16, 0.12)
   coins.userData.normalCount = count
   stack(0, 4, 8)
   for (const side of [-1, 1]) {
     stack(side, 0, 6)
     stack(2 * side, 0, 4)
     place(side * 1.44, -0.24, 0.71, 1.2, side * 0.22, -side * 0.36)
-    place(side * 1.07, 0.29, 0.49, 0.87, -side * 0.22, side * 0.18)
-    place(side * 0.36, 0.29, 0.49, 1.08, side * 0.25, -side * 0.29)
+    place(side * 1.07, 0.36, 0.71, 1.30, -side * 0.22, side * 0.18)
+    place(side * 0.36, 0.36, 0.71, 1.32, side * 0.25, -side * 0.29)
   }
   place(0, -0.24, 0.82, 1.35, 0.12, -0.12)
   coins.userData.goldCount = count
@@ -226,7 +227,26 @@ function glassSurface(
           color = mix(color, vec3(1.), min(1., highlight + skylight + sheen));
           float alpha = .042 + .085 * height * height + .47 * bevel + .27 * side + .62 * sheen;
           alpha -= .26 * flatFace;
+          if (density < .3) {
+            float cut = fract(width * 1.54 - height * .84 + depth * .36);
+            vec3 pearl = mix(vec3(.25,.67,1.),vec3(1.,.5,.87),cut*cut);
+            color = mix(pearl,vec3(1.),clamp(highlight + band*.56 + sheen + .38*step(.78,cut),0.,1.));
+            alpha += .14 + .23*step(.78,cut) + .12*cut;
+          }
           alpha += .66 * band + .15 * fine + .52 * highlight + .42 * grazing;
+          // Fold a polished L-shaped fitting around each corner of the treasure panes.
+          if (density == .72 || density == .91) {
+            vec3 gap = vec3(1.9,.7,1.175)-abs(point);
+            float cap = max(max(gap.x,gap.y)-.49, min(gap.x,gap.y)-.205);
+            cap = max(cap, gap.z-.46);
+            float bevelLight = 1.-smoothstep(.0,.056,abs(cap+.094));
+            vec3 brass = mix(vec3(.46,.125,.012),vec3(1.,.68,.14),.34+.45*lid+.21*height);
+            brass += vec3(.56,.48,.29)*bevelLight;
+            brass = mix(brass,vec3(.16,.039,.007),smoothstep(-.064,-.035,cap));
+            float cover = 1.-smoothstep(-.024,.012,cap);
+            color = mix(color,brass,cover);
+            alpha = mix(alpha,1.,cover);
+          }
         #endif
         gl_FragColor = vec4(color, min(1., alpha));
         #include <colorspace_fragment>
@@ -326,8 +346,8 @@ export class GlassCourse {
   spacing = BOX_SPACING
   private readonly shell = new RoundedBoxGeometry(3.8, 1.4, 2.35, 3, 0.24)
   private readonly styles = {
-    coins: glassStyle(glassTints[0], 0x0a318e, 0.72),
-    gold: glassStyle(0xffb000, 0xaa3602, 0.91),
+    coins: glassStyle(glassTints[0], 0x046692, 0.72),
+    gold: glassStyle(0xffdb64, 0xbd5202, 0.91),
     empty: glassStyle(0xc4e6ff, 0x456094, 0.22),
     trap: { ...glassStyle(0xff1739, 0x8f0038), symbol: makeSymbol('trap') },
     charge: { ...glassStyle(0x12ef68, 0x00615f), symbol: makeSymbol('charge') },
@@ -335,7 +355,6 @@ export class GlassCourse {
     gem: { ...glassStyle(0x29ffe3, 0x154490), symbol: makeSymbol("gem") },
     magnet: { ...glassStyle(0xf961ca, 0x491249), symbol: makeSymbol("magnet") },
     bomb: { ...glassStyle(0xff7327, 0x512009), symbol: makeSymbol("bomb") },
-    ice: { ...glassStyle(0x92eeff, 0x164bc0), symbol: makeSymbol("ice") },
     rainbow: { ...glassStyle(0xf4baff, 0x912ce0), symbol: makeSymbol("rainbow") },
     vault: { ...glassStyle(0xf4d145, 0x523501), symbol: makeSymbol("vault") },
     heart: { ...glassStyle(0xff80bc, 0x900568), symbol: makeSymbol("heart") },

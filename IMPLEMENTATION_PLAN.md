@@ -82,3 +82,7 @@ TEST butonları yerel onayla çalışır. Reklam SDK’sı ve gerçek reklam yok
 
 ### Sınırsız kart teklifleri
 Kart testlerinin günlük sınırı kaldırıldı. Altın yetersizken her onay bir seviye verir. Kart üst sınırı 100 kalır.
+
+## Cam efektleri (tamamlandı)
+
+Cam kaplamaları mevcut malzemelerde çiziliyor. Kalkan ve darbe için iki nesne yeniden kullanılıyor. Diğer özel camların açılma seviyeleri korundu.

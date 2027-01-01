@@ -10,7 +10,7 @@ export interface RoundResult {
   perfect: number
   chest: number
   gems: number
-  slow: boolean
+  lastKind?: JarKind
   extra: number
   previousRoundId: string | null
   world: number
@@ -54,7 +54,6 @@ export function resolvePath(
   const values = glassValues(world.level, save.wingsLevel, hammer)
   let gems = 0, extra = 0, streak = 0, combo = 1, traps = 0
   let magnet = boost === 'magnet' ? 8 : 0
-  let ice = boost === 'slow' ? 6 : 0
   let life = hammer >= 85
   let key = false
   let remaining = power
@@ -85,7 +84,6 @@ export function resolvePath(
     const row = Math.min(broken, balance.campaign.rewardRowCap)
     const value = Math.round((reward.start + reward.step * row) * world.rewardScale)
     if (magnet > 0) { extra += values.gold; magnet-- }
-    if (ice > 0) ice--
     if (kind === 'trap') {
       traps++
       streak = 0
@@ -105,7 +103,6 @@ export function resolvePath(
       if (kind === 'gem') gems++
       if (kind === 'magnet') magnet = 4
       if (kind === 'bomb') extra += 2 * value
-      if (kind === 'ice') ice = 3
       if (kind === 'rainbow') extra += 5 * value
       if (kind === 'heart') life = true
       if (kind === 'vault' && key) { extra += 10 * value; key = false }
@@ -129,7 +126,7 @@ export function resolvePath(
   const chest = completed && first && world.level % 5 === 0 ? Math.round(50 * world.rewardScale) * (hammer === 100 ? 2 : 1) : 0
   return {
     trapLoss, combo, extra, gems, chest, perfect: completed && traps === 0 ? Math.floor(normal / 2) : 0,
-    slow: ice > 0 || (hammer >= 45 && broken % 10 === 0),
+    lastKind: kinds[broken - 1],
     previousRoundId: save.lastSettledRoundId,
     world: world.level,
     broken,
