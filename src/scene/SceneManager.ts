@@ -78,7 +78,7 @@ export class SceneManager {
     key.position.set(-4, 7, 5)
     const rim = new DirectionalLight(0xffd68f, 2.6)
     rim.position.set(2, 4, -5)
-    this.scene.add(this.wings)
+    this.hammer.add(this.wings)
     this.scene.add(this.hammer, new HemisphereLight(0xfff6ff, 0xbb99e0, 1.9), key, rim)
     this.ripple.rotation.x = -Math.PI / 2
     this.scene.add(this.energy.mesh, this.ripple, this.podium)
@@ -126,8 +126,10 @@ export class SceneManager {
     this.shake = 0
     const tier = tierIndex(save.powerLevel)
     if (this.tier !== tier) {
+      this.wings.removeFromParent()
       releaseHammer(this.hammer)
       this.hammer = createHammer(tier)
+      this.hammer.add(this.wings)
       this.scene.add(this.hammer)
       this.tier = tier
     }
@@ -137,7 +139,7 @@ export class SceneManager {
       this.wings.geometry.dispose()
       this.wings.material.dispose()
       this.wings = createWings(save.wingsLevel)
-      this.scene.add(this.wings)
+      this.hammer.add(this.wings)
       this.wingKey = wingKey
     }
     if (this.low !== save.lowGraphics) {
@@ -162,9 +164,12 @@ export class SceneManager {
     if (!document.hidden) this.draw(performance.now(), 0)
   }
 
-  evolve(tier: number, power: number, done: () => void) {
+  evolve(tier: number, wingsLevel: number, power: number, done: () => void) {
     this.course.setPower(power, false)
-    this.transformation = new HammerEvolution(this.hammer, tier, done)
+    // The outgoing wings are disposed with the old hammer after the sweep.
+    this.wingKey = tierIndex(wingsLevel)
+    this.wings = createWings(wingsLevel)
+    this.transformation = new HammerEvolution(this.hammer, tier, done, this.wings)
   }
 
   play(
@@ -350,10 +355,6 @@ export class SceneManager {
     this.hammer.scale.setScalar(scale)
     this.hammer.rotation.set(0.04, yaw, turn, 'YXZ')
     this.hammer.position.set(x, y, z)
-    this.wings.visible = !this.transformation
-    this.wings.position.copy(this.hammer.position)
-    this.wings.rotation.copy(this.hammer.rotation)
-    this.wings.scale.copy(this.hammer.scale)
     const transformation = this.transformation
     if (transformation?.update(dt, reduced.matches)) {
       this.hammer = transformation.next

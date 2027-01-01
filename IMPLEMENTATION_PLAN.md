@@ -69,3 +69,6 @@ Aura yerine sapta kristal kanatlar görünür. Bölüm 5 ve katlarında renk ve 
 
 ### Wings koleksiyonu
 Kanat modeli artık yalnız Wings kartının her beş seviyesinde değişir. Kart 100 seviyeye kadar yükselir. 21 modelin kilidi ve takılı model sol üstteki Wings düğmesinden görülür.
+
+### Kanat evrimi animasyonu
+Her beşinci Wings yükseltmesinde çekiçle aynı dönüş, ışık geçişi ve açılış bildirimi kullanılır. Kanatlar çekiçle birlikte hareket eder.

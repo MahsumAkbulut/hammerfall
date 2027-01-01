@@ -149,12 +149,12 @@ export class HUD {
     flash.animate([{ opacity: 1 }, { opacity: 1, offset: 0.68 }, { opacity: 0 }], { duration })
   }
 
-  evolving(name: string) {
+  evolving(name: string, wings: boolean) {
     this.root.classList.add('evolving')
     get('#controls').inert = true
     get('header').inert = true
-    get('#unlocked').textContent = t.evolved + ' · ' + name
-    for (const dot of document.querySelectorAll('#dots i')) {
+    get('#unlocked').textContent = (wings ? t.wingUnlocked : t.evolved) + ' · ' + name
+    for (const dot of document.querySelectorAll(wings ? '.wings .steps i' : '#dots i')) {
       dot.animate(
         [
           { background: '#fff980', boxShadow: '0 0 .55rem #ffbd16' },

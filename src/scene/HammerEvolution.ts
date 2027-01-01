@@ -77,11 +77,12 @@ export class HammerEvolution {
     }),
   )
 
-  constructor(old: Group, tier: number, done: () => void) {
+  constructor(old: Group, tier: number, done: () => void, nextWings?: Mesh) {
     this.old = old
     this.tier = tier
     this.done = done
     this.next = createHammer(tier)
+    if (nextWings) this.next.add(nextWings)
     sweep(old, this.edge, 1)
     sweep(this.next, this.edge, -1)
     old.parent!.add(this.next, this.light)

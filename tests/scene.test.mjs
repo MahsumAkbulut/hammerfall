@@ -1,3 +1,4 @@
+import { createWings } from '../src/scene/Wings.ts'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { Box3, Scene } from 'three'
@@ -102,5 +103,31 @@ test('100 rounds reuse course meshes and fully drain both particle pools', () =>
     assert.ok(pools.every((pool) => pool.count === 0))
     assert.ok(original.every((node) => node.parent === scene))
     assert.equal(scene.children.length, original.length)
+  }
+})
+
+test('all wing evolutions sweep both pairs with the same hammer and release only the old pair', () => {
+  const scene = new Scene()
+  let hammer = createHammer(2)
+  let wings = createWings(1)
+  hammer.add(wings)
+  scene.add(hammer)
+  for (let level = 5; level <= 100; level += 5) {
+    const next = createWings(level)
+    let disposed = 0
+    wings.geometry.addEventListener('dispose', () => disposed++)
+    const change = new HammerEvolution(hammer, 2, () => {}, next)
+    const reduced = level % 10 === 0
+    const half = reduced ? 0.21 : 0.7
+    assert.equal(change.update(half, reduced), false)
+    assert.equal(wings.parent, hammer)
+    assert.equal(next.parent, change.next)
+    assert.equal(change.next.name, hammer.name)
+    assert.equal(disposed, 0)
+    assert.equal(change.update(half, reduced), true)
+    assert.equal(disposed, 1)
+    assert.equal(scene.children.length, 1)
+    hammer = change.next
+    wings = next
   }
 })

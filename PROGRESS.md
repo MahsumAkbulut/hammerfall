@@ -113,3 +113,6 @@ Gerçek iOS Safari ve Android Chrome üzerinde dokunma, ses kilidi, bellek ve 30
 
 ### Wings evrimi
 100 seviyede kilit, görünüm ve kayıt testleri, reklamsız kampanya, npm test (13 dosya) ve npm run build geçti. Chromium WebGL üretim önizlemesinde 360×740 dokunma ile 4→5 ve 99→100 yükseltmeleri ve koleksiyon doğrulandı. Fiziksel telefon denenmedi.
+
+### Kanat evrimi geçişi
+20 kanat geçişi ve eski modellerin serbest bırakılması test edildi. 13 test dosyası ve üretim derlemesi geçti. Chromium WebGL mobil önizlemesinde Wings 4→5, Power 4→5 (azaltılmış hareket) ve Wings 5→6 kontrol edildi.

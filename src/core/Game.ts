@@ -240,20 +240,19 @@ export class Game {
           : 'wings'
     const tier = tierIndex(next.powerLevel)
     const wingEvolved = tierIndex(next.wingsLevel) !== tierIndex(this.save.wingsLevel)
-    const evolved = tier !== tierIndex(this.save.powerLevel)
+    const evolved = wingEvolved || tier !== tierIndex(this.save.powerLevel)
     this.commit(next)
     this.audio.effect('pickup', evolved ? 1.5 : 1.18)
     if (!evolved) {
       this.ready()
       this.hud.purchased(key)
-      if (wingEvolved) this.hud.flash(t.wingUnlocked + " · " + t.wingNames[tierIndex(next.wingsLevel)])
       return
     }
     this.phase = 'EVOLVING'
     this.hud.ready(next)
-    this.hud.evolving(tiers[tier])
+    this.hud.evolving(wingEvolved ? t.wingNames[tierIndex(next.wingsLevel)] : tiers[tier], wingEvolved)
     this.hud.purchased(key)
-    this.scene.evolve(tier, stats(next).power, () => {
+    this.scene.evolve(tier, next.wingsLevel, stats(next).power, () => {
       this.hud.finishEvolution()
       this.phase = 'READY'
     })
