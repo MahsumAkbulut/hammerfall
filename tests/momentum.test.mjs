@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Vector3 } from 'three'
-import { planFlip, sampleFlip } from '../src/scene/Flip.ts'
+import { planFlip, sampleFlip, planSteer, sampleSteer } from '../src/scene/Flip.ts'
 import { Energy } from '../src/scene/Energy.ts'
 import { defaultSave, worlds } from '../src/core/GameState.ts'
 import { resolvePath } from '../src/core/RoundResolver.ts'
@@ -100,4 +100,37 @@ test('saved Momentum upgrades become cosmetic Wings without reducing glass costs
   assert.equal(save.wingsLevel, 25)
   const path = Array(12).fill('coins')
   assert.deepEqual(resolvePath(save, 30, path), resolvePath(defaultSave(), 30, path))
+})
+
+test('steering ends at the selected lane with an aligned face, including last-frame taps', () => {
+  for (const fps of [15, 24, 30, 60, 90, 120, 144]) {
+    for (const left of [0.001, 0.09, 0.199, 0.2, 0.31, 0.54, 0.9]) {
+      for (const direction of [-1, 1]) {
+        const move = planSteer(rest, direction, direction, 0, left)
+        const hit = sampleSteer(move, Math.ceil(left * fps) / fps)
+        assert.equal(hit.lane, direction)
+        assert.equal(hit.arc, 0)
+        assert.equal(Math.cos(hit.roll), 1)
+        const visible = move.rebound
+          ? planSteer({ ...rest, lane: direction }, direction, move.rebound, 0, 0.54 - 1 / fps)
+          : move
+        const mid = sampleSteer(visible, Math.round(visible.duration * fps / 2) / fps)
+        assert.ok(mid.arc > 0.5)
+        assert.ok(-direction * mid.roll > 0.5)
+        assert.equal(sampleSteer(visible, 1).roll, -direction * Math.PI * 2)
+      }
+    }
+  }
+})
+
+test('retargeting preserves pose and replaces a pending rebound without moving the hit time', () => {
+  let move = planSteer(rest, 1, 1, 0, 0.54)
+  for (const [time, target] of [[0.12, 0], [0.16, -1], [0.36, 0], [0.52, 1]]) {
+    const pose = sampleSteer(move, time)
+    move = planSteer(pose, target, target - move.target, time, 0.54 - time)
+    assert.deepEqual(sampleSteer(move, time), pose)
+  }
+  assert.equal(move.rebound, 1)
+  assert.equal(sampleSteer(move, 0.54).lane, 1)
+  assert.equal(sampleSteer(move, 0.54).arc, 0)
 })

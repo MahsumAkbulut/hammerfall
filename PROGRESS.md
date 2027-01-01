@@ -116,3 +116,6 @@ Gerçek iOS Safari ve Android Chrome üzerinde dokunma, ses kilidi, bellek ve 30
 
 ### Kanat evrimi geçişi
 20 kanat geçişi ve eski modellerin serbest bırakılması test edildi. 13 test dosyası ve üretim derlemesi geçti. Chromium WebGL mobil önizlemesinde Wings 4→5, Power 4→5 (azaltılmış hareket) ve Wings 5→6 kontrol edildi.
+
+### Şerit hareketi
+Sağ şeritteki dar görünüm ve geç komutların tek kareye sıkışması düzeltildi. Sap izi ve darbe parlaması aynı 48 örneklik havuzu kullanır. 15/24/30/60/90/120/144 FPS zaman örnekleri, art arda komutlar, npm test, npm run build ve üretim önizlemesinde 360×740 Chromium WebGL klavye ve dokunma kontrolü geçti. Gerçek telefon performansı ölçülmedi.

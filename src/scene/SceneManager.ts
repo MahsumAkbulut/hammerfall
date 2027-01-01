@@ -1,5 +1,5 @@
 import { createWings } from './Wings'
-import { planFlip, sampleFlip } from './Flip'
+import { planSteer, sampleSteer } from './Flip'
 import { Energy } from './Energy'
 import {
   DirectionalLight,
@@ -62,7 +62,7 @@ export class SceneManager {
     stoppedAt?: number
     landing?: Landing
     onLand: () => void
-    flip?: ReturnType<typeof planFlip>
+    flip?: ReturnType<typeof planSteer>
     onImpact: (index: number, lane: number, offset: number) => RoundResult
     done?: () => void
   }
@@ -161,7 +161,7 @@ export class SceneManager {
     )
     this.course.setPower(stats(save).power, false)
     // Present the new course immediately, including before the first animation frame.
-    if (!document.hidden) this.draw(performance.now(), 0)
+    if (!document.hidden) this.draw(0)
   }
 
   evolve(tier: number, wingsLevel: number, power: number, done: () => void) {
@@ -198,8 +198,8 @@ export class SceneManager {
     const next = m.lane + direction
     if (Math.abs(next) > 1) return m.lane
     const timeLeft = m.nextImpact - m.elapsed
-    const from = m.flip ? sampleFlip(m.flip, m.elapsed) : { lane: m.lane, roll: 0, arc: 0 }
-    m.flip = planFlip(from, next, direction, m.elapsed, timeLeft)
+    const from = m.flip ? sampleSteer(m.flip, m.elapsed) : { lane: m.lane, roll: 0, arc: 0 }
+    m.flip = planSteer(from, next, direction, m.elapsed, timeLeft)
     m.lane = next
     return next
   }
@@ -233,11 +233,12 @@ export class SceneManager {
       }
     }
     this.last = now
-    this.draw(now, dt)
+    this.draw(dt)
   }
 
-  private draw(now: number, dt: number) {
+  private draw(dt: number) {
     this.time += dt
+    this.shake = Math.max(0, this.shake - dt * 5.8)
     const idle = reduced.matches ? 0 : Math.sin(this.time * 2)
     const motion = this.motion
     // The depth value follows row coordinates and stays independent of screen size.
@@ -283,7 +284,12 @@ export class SceneManager {
           motion.stoppedAt = motion.nextImpact
           if (result.completed) motion.landing = new Landing(reduced.matches)
         } else motion.nextImpact += flightTime(this.landscapeLevel, row)
-        this.shake = 0.78
+        const rebound = motion.flip?.rebound
+        motion.flip = rebound
+          ? planSteer({ lane: motion.lane, roll: 0, arc: 0 }, motion.lane, rebound,
+              motion.elapsed, motion.stoppedAt === undefined ? motion.nextImpact - motion.elapsed : 0.48)
+          : undefined
+        this.shake = result.completed ? 1.06 : result.broken === row ? 0.64 : 0.88
       }
       const stoppedFor = motion.stoppedAt === undefined ? -1 : contact ? 0 : motion.elapsed - motion.stoppedAt
       const flight = motion.landing?.sample(stoppedFor)
@@ -314,7 +320,7 @@ export class SceneManager {
         1.875 * swing +
         bounce -
         spacing * (travel + 0.28 * (accelerate(travel % 1) - (travel % 1)))
-      const pose = motion.flip && sampleFlip(motion.flip, motion.elapsed)
+      const pose = motion.flip && sampleSteer(motion.flip, motion.elapsed)
       const lane = (pose?.lane ?? motion.lane) * (1 - smooth(finish))
       if (motion.hits && motion.stoppedAt === undefined)
         speed = 0.54 / flightTime(this.landscapeLevel, motion.hits - 1)
@@ -328,11 +334,17 @@ export class SceneManager {
         if (!reduced.matches) {
           arc = pose.arc
           turn += pose.roll
-          z = 1.9 * arc
-          y += 0.69 * arc
-          yaw += 0.32 * arc
+          // Open the silhouette toward the camera, especially on the right.
+          const bank = Math.min(1, arc)
+          yaw *= 1 - 0.88 * bank
+          z = 1.35 * arc
+          // Leave space for the grip below the HUD during the opening swing.
+          y += 0.94 * arc - (1 - swing) * bank * Math.min(3.2, this.camera.top * 0.26)
+          const margin = Math.max(0, 7.5 - this.camera.right / zoom)
+          x -= lane * margin * bank * 0.78
+          scale *= 1 + 0.07 * arc
         }
-        if (motion.elapsed >= motion.flip.start + motion.flip.duration) motion.flip = undefined
+        if (!motion.flip.rebound && motion.elapsed >= motion.flip.start + motion.flip.duration) motion.flip = undefined
       }
       if (flight && !reduced.matches) {
         turn -= 0.45 * Math.sin(Math.PI * finish)
@@ -348,7 +360,7 @@ export class SceneManager {
         done()
       }
     }
-    this.shake = Math.max(0, this.shake - Math.min(dt, 0.05) * 5)
+
     this.ripple.visible = this.shake > 0 && !reduced.matches
     this.ripple.scale.setScalar(0.6 + (1 - this.shake) * 2.15)
     this.ripple.material.opacity = Math.min(1, this.shake)
@@ -374,14 +386,15 @@ export class SceneManager {
       this.low,
       reduced.matches,
     )
+    const kick = reduced.matches ? 0 : Math.min(1, this.shake) ** 2
     this.camera.position.set(
-      reduced.matches ? 0 : 0.09 * this.shake * Math.sin(now * 0.085),
-      this.center + 3 - depth * spacing - follow * lookAhead - liftIn,
+      0.085 * kick * Math.sin(32 * this.shake),
+      this.center + 3 - depth * spacing - follow * lookAhead - liftIn + 0.12 * kick * Math.cos(21 * this.shake),
       12.25,
     )
     this.course.update(dt, depth, this.low || reduced.matches)
     if (motion) this.energy.update(this.hammer.position, this.time, impactColor(this.tier),
-      speed, arc, this.ripple.position, this.shake, this.low, reduced.matches)
+      speed, arc, this.ripple.position, this.shake, this.low, reduced.matches, this.hammer.quaternion)
     scrollLandscape(descent + arriving * 0.84, speed)
     this.renderer.render(this.scene, this.camera)
   }

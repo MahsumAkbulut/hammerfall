@@ -72,3 +72,6 @@ Kanat modeli artık yalnız Wings kartının her beş seviyesinde değişir. Kar
 
 ### Kanat evrimi animasyonu
 Her beşinci Wings yükseltmesinde çekiçle aynı dönüş, ışık geçişi ve açılış bildirimi kullanılır. Kanatlar çekiçle birlikte hareket eder.
+
+### Yönlü takla ve geç komut
+Şerit seçimi anında gerçekleşir. Yanal hareket ve takla ayrı sürelerle örneklenir. Temasa 200 ms altında süre kaldığında çekiç seçilen şeride darbe pozunda ulaşır, dönüş sekme sırasında görünür. Yeni komut bekleyen yönü değiştirir. Azaltılmış hareket ayarında dönüş ve parlamalar kapalıdır.
