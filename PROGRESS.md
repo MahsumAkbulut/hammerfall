@@ -139,3 +139,7 @@ Para camlarına altın köşeler, boş cama sedefli yansımalar eklendi. Kalkan 
 ## Boosts kaldırıldı
 
 Tur öncesi takviye seçenekleri kaldırıldı. Camlar, kalıcı geliştirmeler ve kayıtlı elmaslar korundu. Derleme, 14 test dosyası ve mobil Chromium başlatma kontrolü geçti.
+
+## YouTube Playables adayı
+
+Ayrı Vite modu, SDK yaşam döngüsü ve kayıt bağlantısı, reklamsız menü ve tanıtım görselleri eklendi. Chromium WebGL testinde SDK taklidiyle başlangıç, duraklatma, ses komutları ve 200 altından 165 altına yükseltme kaydı doğrulandı. Resmi portal ve SDK ağına erişim yok. Gerçek cihaz ve platform doğrulaması bekliyor.

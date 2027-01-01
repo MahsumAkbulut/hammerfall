@@ -1,8 +1,15 @@
 import { defineConfig } from 'vite'
 
-export default defineConfig(({ command, isPreview }) => ({
-  base: command === 'build' || isPreview ? '/hammerfall/' : '/',
+export default defineConfig(({ command, isPreview, mode }) => ({
+  plugins: mode === 'youtube' ? [{
+    name: 'playables-sdk',
+    transformIndexHtml(html) {
+      return html.replace('<head>', '<head>\n    <script src="https://www.youtube.com/game_api/v1"></script>')
+    },
+  }] : [],
+  base: mode === 'youtube' ? './' : command === 'build' || isPreview ? '/hammerfall/' : '/',
   build: {
+    outDir: mode === 'youtube' ? 'dist-youtube' : 'dist',
     rolldownOptions: {
       output: {
         codeSplitting: {

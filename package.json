@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "test": "node --experimental-strip-types --test tests/*.test.mjs"
+    "test": "node --experimental-strip-types --test tests/*.test.mjs",
+    "build:youtube": "tsc --noEmit && vite build --mode youtube && cd dist-youtube && zip -q -r -FS ../youtube/Playables.zip ."
   },
   "dependencies": {
     "@fontsource/lilita-one": "^6.0.0",

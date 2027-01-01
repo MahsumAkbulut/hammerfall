@@ -26,8 +26,8 @@ type Phase = 'LOADING' | 'READY' | 'EVOLVING' | 'STRIKING' | 'RESULT' | 'OFFER' 
 
 export class Game {
   private phase: Phase = 'LOADING'
-  private storage = new SaveService()
-  private save = this.storage.load()
+  private storage: SaveService
+  private save: SaveData
   private scene: SceneManager
   private audio = new AudioService()
   private hud: HUD
@@ -37,6 +37,8 @@ export class Game {
   private resolveOffer?: (resume: boolean) => void
 
   constructor(private platform: PlatformAdapter) {
+    this.storage = new SaveService(platform.store)
+    this.save = this.storage.load()
     this.hud = new HUD(platform.supportsAds)
     this.scene = new SceneManager(() => this.hud.dialog.open)
     this.rewards = new RewardService(platform)
@@ -44,6 +46,10 @@ export class Game {
 
   start() {
     this.ready()
+    this.platform.onChange = () => this.pause()
+    this.platform.saveFailed = () => this.hud.wallet(this.save, false)
+    this.pause()
+    this.platform.ready?.()
     document.addEventListener('visibilitychange', () => this.pause())
     const canvas = document.querySelector<HTMLCanvasElement>('#play')!
     let gesture: { x: number; id: number } | undefined
@@ -66,7 +72,7 @@ export class Game {
       gesture = undefined
     })
     document.addEventListener('click', (event) => {
-      if (document.hidden || this.phase === 'AD_PLAYING') return
+      if (this.platform.paused || document.hidden || this.phase === 'AD_PLAYING') return
       const target = event.target as HTMLElement
       const action = target.closest('button')?.dataset.action
       this.audio.sync(this.save, true)
@@ -74,6 +80,7 @@ export class Game {
       else if (action) this.act(action)
     })
     document.addEventListener('keydown', (event) => {
+      if (this.platform.paused) return
       if (
         this.phase === 'STRIKING' &&
         ['ArrowLeft', 'ArrowRight', 'KeyA', 'KeyD'].includes(event.code)
@@ -98,7 +105,7 @@ export class Game {
     this.hud.dialog.onchange = (event) => {
       const input = event.target as HTMLInputElement
       const key = input.dataset.key
-      if (this.phase !== 'READY' || !key) return
+      if (this.platform.paused || this.phase !== 'READY' || !key) return
       this.commit({ ...this.save, [key]: input.checked })
       this.audio.sync(this.save, true)
       this.scene.reset(this.save)
@@ -106,14 +113,14 @@ export class Game {
   }
 
   private move(direction: -1 | 1) {
-    if (this.phase !== 'STRIKING' || document.hidden) return
+    if (this.phase !== 'STRIKING' || this.platform.paused || document.hidden) return
     this.scene.move(direction)
   }
 
   private pause() {
-    const paused = document.hidden || this.phase === 'AD_PLAYING'
+    const paused = this.platform.paused || document.hidden || this.phase === 'AD_PLAYING'
     this.scene.pause(paused)
-    this.audio.pause(paused, this.save)
+    this.audio.pause(paused || this.platform.audioEnabled === false, this.save)
     if (this.phase === 'STRIKING') {
       if (paused) this.platform.gameplayStop()
       else this.platform.gameplayStart()
@@ -135,7 +142,7 @@ export class Game {
   }
 
   private strike() {
-    if (this.phase !== 'READY' || this.hud.dialog.open || document.hidden) return
+    if (this.phase !== 'READY' || this.hud.dialog.open || this.platform.paused || document.hidden) return
     this.phase = 'STRIKING'
     this.platform.gameplayStart()
     const round = startStrike(this.save)
