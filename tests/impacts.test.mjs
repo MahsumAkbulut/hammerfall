@@ -90,22 +90,22 @@ test('gold showers more coins, low graphics reduces motion and particles, and re
   assert.deepEqual(scene.children, original)
 })
 
-test('critical and final glass impacts intensify a reused shard pool and shockwave', () => {
+test('energized and final glass impacts intensify a reused shard pool and shockwave', () => {
   const { effects, scene, shards } = setup()
   const ring = scene.children.find((node) => node.geometry?.type === 'RingGeometry')
   assert.ok(shards.material.isMeshPhongMaterial)
   assert.ok(shards.geometry.attributes.normal)
-  function strike(critical, final, low = false) {
+  function strike(energized, final, low = false) {
     effects.reset()
-    effects.burst(2, -3, low, 'coins', false, critical, final)
+    effects.burst(2, -3, low, 'coins', false, energized, final)
     effects.update(0.03)
-    assert.equal(ring.visible, (critical || final) && !low)
+    assert.equal(ring.visible, (energized || final) && !low)
     return shards.count
   }
   const normal = strike(false, false)
-  const critical = strike(true, false)
+  const energized = strike(true, false)
   const final = strike(false, true)
-  assert.ok(normal < critical && critical < final)
+  assert.ok(normal < energized && energized < final)
   assert.ok(strike(true, true, true) < normal)
   effects.reset()
   assert.equal(ring.visible, false)

@@ -2,7 +2,7 @@ import { en as t } from '../i18n/en'
 import { icon, coin } from './icons'
 import { hammerArt, hammerCollection } from './HammerCollection'
 import { showLevels } from './LevelSelect'
-import { resistanceAt } from '../core/RoundResolver'
+import { metresAt } from '../config/worldLevels'
 import './collection.css'
 import './victory.css'
 import { evolution, tiers, tierIndex, upgradesPerTier, upgradeStep } from '../config/hammerTiers'
@@ -18,7 +18,7 @@ import {
   type RoundResult,
 } from '../core/GameState'
 
-const keys: UpgradeKey[] = ['power', 'income', 'critical']
+const keys: UpgradeKey[] = ['power', 'income', 'momentum']
 const format = (n: number) => n.toLocaleString('en-US', n >= 1000000 ? { notation: 'compact' } : {})
 const get = (s: string) => document.querySelector<HTMLElement>(s)!
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
@@ -54,6 +54,9 @@ export class HUD {
       <div id="steer">
         <div id="gauge"><span>${t.power}</span><span id="power-bar" role="meter" aria-valuemin="0" aria-label="${t.power}"><i></i></span></div>
         <span id="hint"></span>
+        <div id="momentum" role="meter" aria-label="${t.momentum}" aria-valuemin="0" aria-valuemax="100">
+          ${icon('momentum')} ${t.momentum}<span><i></i></span><b></b>
+        </div>
       </div>
       <div id="flash" role="status"></div>
       <div id="unlocked" role="status"></div>
@@ -100,10 +103,10 @@ export class HUD {
     const world = worlds[save.currentWorldLevel - 1]
     const best = save.bestDepthByLevel[world.level] ?? 0
     get('#level span').textContent = t.level + ' ' + world.level
-    get('#level small').textContent = t.goal + ' ' + world.boxes + ' m'
+    get('#level small').textContent = t.goal + ' ' + world.metres + ' m'
     get('#track').innerHTML =
       `<div id="fill"></div><b id="percent">0 m</b>
-      <div id="record" aria-label="${t.best} ${best} m" style="--at:${(best / world.boxes) * 100}%">${icon('trophy')}${best} m</div>` +
+      <div id="record" aria-label="${t.best} ${best} m" style="--at:${(best / world.metres) * 100}%">${icon('trophy')}${best} m</div>` +
       world.checkpoints
         .map(
           (p, i) => `<div class="mark m${i}" style="--at:${(p.depth / world.boxes) * 100}%">
@@ -137,7 +140,7 @@ export class HUD {
   flash(text: string, duration = 1350) {
     const flash = get('#flash')
     flash.textContent = text
-    flash.classList.toggle('critical-hit', text === t.hit)
+    flash.classList.toggle('final-stretch', text === t.finalStretch)
     flash.getAnimations().forEach((a) => a.cancel())
     flash.animate([{ opacity: 1 }, { opacity: 1, offset: 0.68 }, { opacity: 0 }], { duration })
   }
@@ -196,8 +199,17 @@ export class HUD {
       .getAnimations()
       .forEach((a) => a.cancel())
     this.root.classList.add('playing')
+    this.momentum({ momentum: 0, discount: 0 })
     this.peak = power
     this.power(power)
+  }
+
+  momentum({ momentum, discount }: Pick<RoundResult, 'momentum' | 'discount'>) {
+    const meter = get('#momentum')
+    meter.setAttribute('aria-valuenow', String(momentum))
+    meter.classList.toggle('full', momentum === 100)
+    get('#momentum i').style.transform = 'scaleX(' + momentum / 100 + ')'
+    get('#momentum b').textContent = (discount ? '−' : '') + Number((discount / 100).toFixed(1)) + '%'
   }
 
   power(left: number, shielded = false) {
@@ -277,7 +289,7 @@ export class HUD {
   guide() {
     this.menu(
       t.guide,
-      `<p>${t.swipe} ${t.signals}</p><p>${t.evolveHint}</p>
+      `<p>${t.swipe} ${t.signals}</p><p>${t.evolveHint}</p><p>${t.momentumGuide}</p>
       <div class="row gold">★ ${t.laneBonus}<span>+${balance.goldLaneReward} HC</span></div>
       <div class="row trap">☠ ${t.trap}<span>−${balance.trapPenalty} ${t.power}</span></div>
       <div class="row charge">ϟ ${t.charge}<span>+${balance.chargePower} ${t.power}</span></div>
@@ -329,7 +341,7 @@ export class HUD {
     const world = worlds[r.world - 1]
     const detail = r.completed
       ? t.level + ' ' + r.world
-      : t.power + ' ' + r.remaining + ' · ' + t.required + ' ' + resistanceAt(r.world, r.broken)
+      : t.power + ' ' + r.remaining + ' · ' + t.required + ' ' + r.needed
     this.menu(
       title,
       `
@@ -338,8 +350,8 @@ export class HUD {
       <div class="bank">${t.balance}<span>${coin}<span id="bank-total">${format(save.coins)}</span></span></div></div>
       <div class="results">
         <div>${t.broken}<span>${r.broken} / ${world.boxes}</span></div>
-        <div>${t.depth}<span>${r.broken} m</span></div>
-        <div>${t.criticalHits}<span>${Number(r.critical)}</span></div>
+        <div>${t.depth}<span>${metresAt(r.world, r.broken)} m</span></div>
+        <div>${t.saved}<span>${r.saved}</span></div>
         <div>${record ? t.newBest : t.best}<span>${save.bestDepthByLevel[r.world]} m</span></div>
       </div>
       <div class="details">

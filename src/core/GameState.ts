@@ -3,7 +3,7 @@ export interface SaveData {
   coins: number
   powerLevel: number
   incomeLevel: number
-  criticalLevel: number
+  momentumLevel: number
   totalRounds: number
   totalGlassBroken: number
   currentWorldLevel: number
@@ -19,11 +19,11 @@ export interface SaveData {
 
 export function defaultSave(): SaveData {
   return {
-    version: 1,
+    version: 2,
     coins: 0,
     powerLevel: 1,
     incomeLevel: 1,
-    criticalLevel: 1,
+    momentumLevel: 1,
     totalRounds: 0,
     totalGlassBroken: 0,
     currentWorldLevel: 1,

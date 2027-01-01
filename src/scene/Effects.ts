@@ -230,14 +230,14 @@ export class Effects {
     low: boolean,
     kind: JarKind,
     blocked = false,
-    critical = false,
+    energized = false,
     final = false,
   ) {
     const impact = blocked && kind === 'trap' ? 'blocked' : kind
-    const strength = final ? 1.8 : critical ? 1.45 : 1
+    const strength = final ? 1.8 : energized ? 1.45 : 1
     const count = Math.round((low ? 10 : 34) * strength)
     this.emit(this.shards, count, x, y, low, tints[impact], strength)
-    this.shockwave.visible = (critical || final) && !low
+    this.shockwave.visible = (energized || final) && !low
     if (this.shockwave.visible) {
       this.shockwave.position.set(x, y + 0.31, 1.3)
       this.shockwave.material.color.setHex(final ? 0xffdf62 : 0xff6197)

@@ -19,7 +19,7 @@ test('starter clears every route in world one, including its trap with no shield
     const worst = layout.map((row) =>
       row.includes('trap') ? 'trap' : row.find((kind) => kind === 'coins' || kind === 'gold'),
     )
-    assert.equal(resolvePath(save, power, false, worst).completed, true)
+    assert.equal(resolvePath(save, power, worst).completed, true)
   }
 })
 
@@ -56,10 +56,10 @@ test('each difficulty band increases effort and hazards without reducing the rea
       assert.equal(rows.flat().filter((kind) => kind === 'trap').length, traps)
       if (level <= 10) assert.ok(rows.every((row) => row[1] !== 'trap'))
     }
-    const result = resolveRound({ ...save, powerLevel: 100 }, () => 1)
+    const result = resolveRound({ ...save, powerLevel: 100 })
     assert.ok(result.normal + result.bonus >= previousPay)
     previousPay = result.normal + result.bonus
-    if (level <= 5) assert.ok(resolveRound(save, () => 1).completed)
-    if (level >= 11) assert.ok(!resolveRound(save, () => 1).completed)
+    if (level <= 5) assert.ok(resolveRound(save).completed)
+    if (level >= 11) assert.ok(!resolveRound(save).completed)
   }
 })

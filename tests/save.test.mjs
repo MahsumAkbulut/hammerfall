@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { defaultSave, resolveRound, settleRound } from '../src/core/GameState.ts'
+import { worlds, defaultSave, resolveRound, settleRound } from '../src/core/GameState.ts'
 import { SaveService } from '../src/services/SaveService.ts'
 
 const key = 'hammer-fall:save:v1'
@@ -26,7 +26,7 @@ test('an unfinished strike is never saved, one write settles all completed progr
   const saves = new SaveService(store)
   const save = { ...saves.load(), powerLevel: 35, soundEnabled: false, lowGraphics: true }
   saves.write(save)
-  const result = resolveRound(save, () => 0.9)
+  const result = resolveRound(save)
   assert.deepEqual(new SaveService(store).load(), save)
   const settled = settleRound(save, result, 'round1')
   assert.equal(saves.write(settled), true)
@@ -34,7 +34,7 @@ test('an unfinished strike is never saved, one write settles all completed progr
   const reloaded = new SaveService(store).load()
   assert.deepEqual(reloaded, settled)
   assert.equal(reloaded.currentWorldLevel, 2)
-  assert.equal(resolveRound({ ...reloaded, currentWorldLevel: 1 }, () => 0.9).bonus, 0)
+  assert.equal(resolveRound({ ...reloaded, currentWorldLevel: 1 }).bonus, 0)
 })
 
 test('malformed JSON and invalid fields are safe, valid settings and claims survive', () => {
@@ -73,11 +73,11 @@ test('former final-world saves unlock world six once and preserve records and re
     ...defaultSave(),
     powerLevel: 35,
     incomeLevel: 35,
-    criticalLevel: 25,
+    momentumLevel: 25,
     coins: 8200,
     highestUnlockedWorldLevel: 5,
     currentWorldLevel: 5,
-    bestDepthByLevel: { 1: 12, 2: 12, 3: 12, 4: 12, 5: 12 },
+    bestDepthByLevel: { 1: 12, 2: 15, 3: 18, 4: 22, 5: 25 },
   }
   const store = memoryStore(JSON.stringify(completed))
   const service = new SaveService(store)
@@ -92,7 +92,7 @@ test('former final-world saves unlock world six once and preserve records and re
   })
   assert.equal(service.write(migrated), true)
   assert.deepEqual(service.load(), migrated)
-  assert.equal(resolveRound({ ...migrated, currentWorldLevel: 5 }, () => 0).bonus, 0)
+  assert.equal(resolveRound({ ...migrated, currentWorldLevel: 5 }).bonus, 0)
   store.value = JSON.stringify({ ...completed, currentWorldLevel: 3 })
   assert.equal(service.load().currentWorldLevel, 3)
   assert.equal(service.load().highestUnlockedWorldLevel, 6)
@@ -106,16 +106,16 @@ test('maximum levels and the final record survive a save and reload', () => {
     ...defaultSave(),
     powerLevel: 100,
     incomeLevel: 100,
-    criticalLevel: 25,
+    momentumLevel: 25,
     currentWorldLevel: 100,
     highestUnlockedWorldLevel: 100,
   }
   const saved = settleRound(
     final,
-    resolveRound(final, () => 0.9),
+    resolveRound(final),
     'last',
   )
-  assert.equal(saved.bestDepthByLevel[100], 18)
+  assert.equal(saved.bestDepthByLevel[100], 1000)
   assert.equal(service.write(saved), true)
   assert.deepEqual(service.load(), saved)
 })
@@ -125,13 +125,13 @@ test('unversioned data migrates on next write and a future version is preserved'
   const saves = new SaveService(store)
   assert.deepEqual(saves.load(), { ...defaultSave(), powerLevel: 6, coins: 100 })
   assert.equal(saves.write(saves.load()), true)
-  assert.equal(JSON.parse(store.value).version, 1)
-  store.value = '{"version":2}'
+  assert.equal(JSON.parse(store.value).version, 2)
+  store.value = '{"version":3}'
   const older = new SaveService(store)
   assert.deepEqual(older.load(), defaultSave())
   assert.equal(older.available, false)
   assert.equal(older.write(defaultSave()), false)
-  assert.equal(store.value, '{"version":2}')
+  assert.equal(store.value, '{"version":3}')
 })
 
 test('blocked reads preserve stored data and support play in memory', () => {
@@ -144,7 +144,7 @@ test('blocked reads preserve stored data and support play in memory', () => {
   assert.equal(saves.available, false)
   const played = settleRound(
     save,
-    resolveRound(save, () => 0.9),
+    resolveRound(save),
     'A',
   )
   assert.equal(saves.write(played), false)
@@ -176,6 +176,7 @@ test('pre-balance v1 records and checkpoint receipts for the entire campaign sti
     highestUnlockedWorldLevel: 100,
     powerLevel: 95,
     incomeLevel: 83,
+    version: 1,
     criticalLevel: 21,
     coins: 67213,
     lastSettledRoundId: 'legacy',
@@ -185,7 +186,12 @@ test('pre-balance v1 records and checkpoint receipts for the entire campaign sti
     saved.bestDepthByLevel[level] = metres
     saved.claimedCheckpointIds.push(`${level}:1`, `${level}:2`, `${level}:3`)
   }
+  delete saved.momentumLevel
   const loaded = new SaveService(memoryStore(JSON.stringify(saved))).load()
+  delete saved.criticalLevel
+  saved.version = 2
+  saved.momentumLevel = 21
+  for (const world of worlds) saved.bestDepthByLevel[world.level] = world.metres
   assert.deepEqual(loaded, saved)
-  assert.equal(resolveRound(loaded, () => 0).bonus, 0)
+  assert.equal(resolveRound(loaded).bonus, 0)
 })

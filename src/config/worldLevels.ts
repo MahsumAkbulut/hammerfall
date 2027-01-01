@@ -23,9 +23,10 @@ function rowCosts(boxes: number, total: number) {
 }
 
 function world(level: number) {
-  const { firstDepthIncreaseAfter, initialBoxes, finalBoxes, bands } = campaign
-  const progress =
-    Math.max(0, level - firstDepthIncreaseAfter) / (campaign.worlds - firstDepthIncreaseAfter)
+  const { distance, initialBoxes, finalBoxes, bands } = campaign
+  const n = level - 1
+  const metres = Math.round(distance.start + n * distance.linear + distance.quadratic * n ** 2)
+  const progress = n / (campaign.worlds - 1)
   const boxes = initialBoxes + Math.round((finalBoxes - initialBoxes) * progress)
   const index = Math.max(
     1,
@@ -44,10 +45,15 @@ function world(level: number) {
     depth: Math.round(boxes * fraction),
     bonus: Math.round(balance.checkpointRewards[index] * rewardScale),
   }))
-  return { level, boxes, resistance, traps, interval, rewardScale, checkpoints }
+  return { level, metres, boxes, resistance, traps, interval, rewardScale, checkpoints }
 }
 
 export const worlds = Array.from({ length: campaign.worlds }, (_, index) => world(index + 1))
+
+export function metresAt(level: number, broken: number) {
+  const { metres, boxes } = worlds[level - 1]
+  return Math.round(metres * broken / boxes)
+}
 
 // Seconds between the zero-based impact and the next row.
 export function flightTime(level: number, row: number) {

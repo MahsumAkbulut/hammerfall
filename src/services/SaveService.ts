@@ -1,3 +1,4 @@
+import { metresAt } from '../config/worldLevels.ts'
 import { defaultSave, limits, worlds, type SaveData } from '../core/GameState.ts'
 
 const key = 'hammer-fall:save:v1'
@@ -23,7 +24,7 @@ function migrate(raw: Record<string, unknown>): SaveData {
   save.coins = integer(raw.coins)
   save.powerLevel = integer(raw.powerLevel, 1, limits.power)
   save.incomeLevel = integer(raw.incomeLevel, 1, limits.income)
-  save.criticalLevel = integer(raw.criticalLevel, 1, limits.critical)
+  save.momentumLevel = integer(raw.momentumLevel ?? raw.criticalLevel, 1, limits.momentum)
   save.totalRounds = integer(raw.totalRounds)
   save.totalGlassBroken = integer(raw.totalGlassBroken)
   save.highestUnlockedWorldLevel = integer(raw.highestUnlockedWorldLevel, 1, worlds.length)
@@ -38,16 +39,20 @@ function migrate(raw: Record<string, unknown>): SaveData {
   const best = isRecord(raw.bestDepthByLevel) ? raw.bestDepthByLevel : {}
   const claimed = new Set(Array.isArray(raw.claimedCheckpointIds) ? raw.claimedCheckpointIds : [])
   for (const world of worlds) {
-    const depth = integer(best[world.level], 0, world.boxes)
+    const legacy = raw.version !== 2
+    const oldRows = 12 + Math.round(6 * Math.max(0, world.level - 5) / 95)
+    const record = integer(best[world.level], 0, legacy ? oldRows : world.metres)
+    const depth = legacy ? Math.round(record * world.metres / oldRows) : record
     if (depth > 0) save.bestDepthByLevel[world.level] = depth
     // Recover missing claims from a valid record without paying a second bonus.
-    for (const point of world.checkpoints) {
-      if (claimed.has(point.id) || depth >= point.depth) save.claimedCheckpointIds.push(point.id)
+    for (const [i, point] of world.checkpoints.entries()) {
+      const threshold = legacy ? Math.round(oldRows * (i + 1) / 3) : metresAt(world.level, point.depth)
+      if (claimed.has(point.id) || record >= threshold) save.claimedCheckpointIds.push(point.id)
     }
   }
   // A former final world can have a completion record without a successor unlocked.
   const highest = worlds[save.highestUnlockedWorldLevel - 1]
-  if (highest.level < worlds.length && save.bestDepthByLevel[highest.level] === highest.boxes) {
+  if (highest.level < worlds.length && save.bestDepthByLevel[highest.level] === highest.metres) {
     save.highestUnlockedWorldLevel = highest.level + 1
     if (save.currentWorldLevel === highest.level) save.currentWorldLevel = highest.level + 1
   }

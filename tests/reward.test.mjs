@@ -16,7 +16,7 @@ function ads(show = async () => 'completed') {
   return { service, placements }
 }
 
-const round = resolveRound(defaultSave(), () => 0)
+const round = resolveRound(defaultSave())
 const save = Object.freeze(settleRound(defaultSave(), round, 'first'))
 
 test('local play never grants ad rewards', async () => {
@@ -49,7 +49,7 @@ test('old and unsettled round IDs are rejected before contacting the adapter', a
   const { service, placements } = ads()
   const next = settleRound(
     save,
-    resolveRound(save, () => 1),
+    resolveRound(save),
     'second',
   )
   assert.equal(await service.double(next, round, 'first'), next)

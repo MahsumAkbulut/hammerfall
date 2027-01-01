@@ -1,5 +1,15 @@
 # Hammer Fall ilerleme kaydı
 
+## Momentum, takla ve 100 dünyada kademeli mesafe
+
+- 180 ms altındaki dönüşü kaldıran koşul silindi. Flip geçişleri o anki konumu ve dönüş açısını örnekliyor. Çarpışmayı kapsayan karede çekiç camın üzerinde darbe pozunda çiziliyor. Kalan süre bir kareden kısaysa ekranda ara poz gösterilemez.
+- Critical yatırımları aynı fiyat eğrisi ve 25 seviye ile Momentum kartına aktarıldı. Kayıt sürümü 2 eski depolama anahtarını koruyor. Tamamlanmış ve kısmi rekorlar önceki parkura oranla metreye çevriliyor.
+- İlk dünya 12 m ve 12 sıra, son dünya 1.000 m ve 54 sıra. Platform temasına kadar hesaplanan süre 11,2 ile 31,23 saniye arasında. Ödülün sıra başına artışı 17. camda duruyor. Her ek kazanç camı ödül vermeyi sürdürüyor.
+- Derinliğe göre sis, altın renkli son katman, rüzgâr ve son üç cam uyarısı eklendi. Enerji izi, kıvılcımlar, aura ve temas parlaması ortak bir çizim çağrısı kullanıyor. Yavaş kareler art arda geldiğinde WebGL çözünürlüğü kademeli azalıyor.
+- Node 24.22.3 ile npm test 62/62 ve npm run build geçti. Testler 15–144 FPS örneklemeyi, hızlı yön değişimini, Momentum sınırlarını, 25 eski yükseltme seviyesini, reklamsız kampanyayı ve 12.000 kare boyunca aynı efekt tamponunun kullanımını kapsıyor.
+- npm run preview ile Chromium WebGL 2 kontrolünde gölgelendirici hatası görülmedi. 360 × 740 görünümde dokunma ve klavyeyle 100. dünya 54 kırış ve tek kayıtla bitti. 1024 × 580 görünümde fare, düşük grafik, azaltılmış hareket, Momentum satın alma ve ikinci dünyaya geçiş kontrol edildi.
+- SwiftShader yazılım çiziminde uzun tur boyunca dört saniyelik örneklerde yaklaşık 5–12 FPS ve 8–20 MB JavaScript yığını gözlendi. Bu değerler GPU belleğini kapsamıyor. Fiziksel cihazlarda 60 FPS ve uzun oturum kararlılığı henüz doğrulanmadı.
+
 ## Gökyüzünden düşüş, yıldızsız camlar ve daha geniş aralıklar
 
 - SkyArt, Horizon ve Landscape madenin yerine gökyüzü, dağlar, deniz ve adalar çiziyor. Dünya numarası on renk paletinden birini seçiyor ve her dünyanın ışığını, bulutlarını ve kıyılarını ayrı düzenliyor. Bazı bölümlerde gökkuşağı veya kutup ışıkları görünüyor.

@@ -9,7 +9,7 @@ const safe: JarKind[] = ['empty', 'shield', 'charge', 'empty']
 export function jarLayout(save: SaveData): JarKind[][] {
   const world = worlds[save.currentWorldLevel - 1]
   const tutorial = world.level === 1 && save.totalRounds === 0
-  // The scene and resolver can rebuild the same layout without touching the critical roll.
+  // The scene and resolver can rebuild the same layout independently.
   let seed = Math.imul(save.totalRounds, 2654435761) ^ world.level
   function next() {
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0

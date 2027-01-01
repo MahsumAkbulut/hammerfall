@@ -12,7 +12,8 @@ import {
 } from './GameState'
 import { en as t } from '../i18n/en'
 import { jarLayout, type JarKind } from './Lanes'
-import { resistanceAt, resolvePath, startStrike } from './RoundResolver'
+import { metresAt } from '../config/worldLevels'
+import { resolvePath, startStrike } from './RoundResolver'
 import { SceneManager } from '../scene/SceneManager'
 import { SaveService } from '../services/SaveService'
 import { AudioService } from '../services/AudioService'
@@ -136,40 +137,40 @@ export class Game {
     this.phase = 'STRIKING'
     this.platform.gameplayStart()
     const round = startStrike(this.save)
-    let scored = resolvePath(this.save, round.power, round.critical, [])
+    let scored = resolvePath(this.save, round.power, [])
     this.hud.startRound(round.power)
     const layout = jarLayout(this.save)
     const choices: JarKind[] = []
-    if (round.critical) {
-      this.hud.root.classList.add('charged')
-      this.hud.flash(t.hit)
-      this.audio.effect('pickup', 1.45)
-    }
     // resolvePath reports all glass broken before the landing. Keep that score
     // provisional until contact, or settle a failed strike after its recoil.
     const settle = () => {
       this.round = scored
-      this.record = scored.broken > (this.save.bestDepthByLevel[round.world] ?? 0)
+      this.record = metresAt(round.world, scored.broken) > (this.save.bestDepthByLevel[round.world] ?? 0)
       this.commit(settleRound(this.save, scored, Date.now() + '-' + this.save.totalRounds))
     }
     this.scene.play(
       round.power,
-      round.critical,
       (index, lane, offset) => {
         const kind = layout[index][lane + 1]
         choices.push(kind)
         const previous = scored
-        scored = resolvePath(this.save, round.power, round.critical, choices)
+        scored = resolvePath(this.save, round.power, choices)
+        this.hud.momentum(scored)
         if (scored.broken === index) {
-          this.hud.stop(scored.remaining, resistanceAt(round.world, index))
+          this.hud.stop(scored.remaining, scored.needed)
           this.audio.effect('stop')
           return scored
         }
         this.hud.power(scored.remaining, scored.shielded)
-        this.audio.impact(kind, !!scored.blockedTrap, round.critical)
+        this.audio.impact(kind, !!scored.blockedTrap, scored.momentum >= 75)
+        const world = worlds[round.world - 1]
+        if (scored.broken === world.boxes - 3) {
+          this.audio.effect('pickup', 1.9)
+          this.hud.flash(t.finalStretch, 720)
+        }
         this.hud.hit(
-          scored.broken,
-          worlds[round.world - 1].boxes,
+          metresAt(round.world, scored.broken),
+          world.metres,
           offset,
           kind,
           scored.blockedTrap ?? false,
@@ -189,7 +190,6 @@ export class Game {
         if (!scored.completed) settle()
         this.platform.gameplayStop()
         this.phase = 'RESULT'
-        this.hud.root.classList.remove('charged')
         if (scored.normal + scored.bonus > 0) this.audio.effect('pickup')
         this.hud.result(scored, this.save, this.record)
       },
@@ -221,7 +221,7 @@ export class Game {
         this.ready()
       }
     }
-    if (action === 'income' || action === 'power' || action === 'critical') {
+    if (action === 'income' || action === 'power' || action === 'momentum') {
       const price = cost(this.save, action)
       if (price !== null && price > this.save.coins) this.hud.shortfall(action, price - this.save.coins)
       else this.buy(upgrade(this.save, action))
@@ -236,7 +236,7 @@ export class Game {
         ? 'power'
         : next.incomeLevel !== this.save.incomeLevel
           ? 'income'
-          : 'critical'
+          : 'momentum'
     const tier = tierIndex(next.powerLevel)
     const evolved = tier !== tierIndex(this.save.powerLevel)
     this.commit(next)

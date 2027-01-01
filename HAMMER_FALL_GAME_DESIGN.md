@@ -64,12 +64,12 @@ Oyuncu yalnızca oynayarak ve isteğe bağlı ödüllü reklamlarla para kazanı
 - i numaralı camın dayanıklılığı: `10 + 2 * (i - 1)`; i, 1'den başlar.
 - Cam başına temel ödül: `10 + 2 * (i - 1)` HC.
 - Kazanç çarpanı: `1 + 0.20 * (incomeLevel - 1)`.
-- Kritik ihtimali: `min(0.40, 0.05 + 0.015 * (criticalLevel - 1))`.
-- Kritik vuruş gerçekleşirse turun başlangıç gücü ikiye katlanır.
-- Her cam kırıldığında dayanıklılığı kalan güçten düşülür. Kalan güç dayanıklılıktan azsa tur biter.
+- Momentum doluyken azami tasarruf oranı seviye başına bir puan artarak %8’den %32’ye çıkar.
+- Tur başlangıcında Momentum sıfırdır. Önceki kırışlardan gelen tasarruf uygulanır.
+- Her cam en az bir güç tüketir. İndirimden sonra gereken güç eldeki gücü aşarsa tur biter.
 - Normal tur ödülü: kırılan cam kutularının temel ödülleri toplamı × kazanç çarpanı, aşağı yuvarlanır. İlk kez geçilen kontrol noktalarının sabit bonusları ayrıca eklenir; tekrar geçişlerde bu bonuslar verilmez.
 
-Örnek: başlangıç gücü 30 ile 10 ve 12 dayanıklılıklı iki cam kırılır; kalan 8 güç üçüncü cama yetmez. Normal ödül 22 HC olur. Kritik vuruşta güç 60 olur ve dört cam kırılır; ödül 52 HC olur.
+Örneğin 25. seviyede beş başarılı kırış Momentum göstergesini doldurur. Tam göstergede 25 dayanıklılıklı bir cam 17 güç tüketir.
 
 ### Geliştirme maliyetleri
 
@@ -77,11 +77,11 @@ Oyuncu yalnızca oynayarak ve isteğe bağlı ödüllü reklamlarla para kazanı
 
 | Geliştirme | İlk maliyet | Büyüme |
 |---|---:|---:|
-| Çekiç gücü | 40 HC | 1.22 |
-| Kazanç | 50 HC | 1.24 |
-| Kritik vuruş | 60 HC | 1.25 |
+| Çekiç gücü | 35 HC | 1.19 |
+| Kazanç | 45 HC | 1.21 |
+| Momentum | 55 HC | 1.23 |
 
-Bu değerler kesin değildir. İlk geliştirme birkaç tur içinde erişilebilir olmalı; ilerleyen aşamalarda maliyet ve kazanç eğrileri birlikte test edilmelidir. Tüm ekonomi sabitleri tek bir yapılandırma dosyasında tutulmalıdır. Kritik ihtimali üst sınıra ulaşınca geliştirme butonu MAX göstermelidir. Negatif bakiye, NaN ve güvenli sayı sınırını aşan değerler engellenmelidir.
+Bu değerler kesin değildir. İlk geliştirme birkaç tur içinde erişilebilir olmalı; ilerleyen aşamalarda maliyet ve kazanç eğrileri birlikte test edilmelidir. Tüm ekonomi sabitleri tek bir yapılandırma dosyasında tutulmalıdır. Momentum seviyesi üst sınıra ulaşınca geliştirme butonu MAX göstermelidir. Negatif bakiye, NaN ve güvenli sayı sınırını aşan değerler engellenmelidir.
 
 ## 5. Üç geliştirme sistemi
 
@@ -105,9 +105,9 @@ Her geliştirme kırılabilecek cam sayısını artırır. Her beş satın alın
 
 Her kırılan camdan kazanılan HC miktarını artırır. Çekicin gücünü veya kırılan cam sayısını değiştirmez. Oyuncu yükseltme öncesi ve sonrası kazanç çarpanını görebilir. İlk sürüm için seviye 35 sınırı önerilir.
 
-### 5.3 Critical Hit — Kritik Vuruş
+### 5.3 Momentum
 
-Her tur başında bir kez rastgele kritik vuruş kontrolü yapılır. Başarılı olursa çekiç gücü ikiye katlanır. Özel renk, kısa ses ve CRITICAL yazısı ile gösterilir. Kritik vuruş için gerçek para harcanmaz; ödül yalnızca oyun içi ilerlemedir. Rastgelelik reklam sonucuna veya harcama davranışına göre değiştirilmez. %40 üst sınırına ulaşıldığında geliştirme tamamlanır.
+Başarılı kırış başına 8 + 0,5 × (seviye − 1) puan kazanılır. Gösterge 100 puanda dolar. Korumasız tuzak ve başarısız vuruş 45 puan kaybettirir. Kalkanın engellediği tuzak seriyi sürdürür. Çekicin enerji aurası gösterge dolunca belirir. Tur sonunda tasarruf edilen güç gösterilir.
 
 ## 6. Cam kutuları, parkur ve seviye ilerlemesi
 
@@ -250,7 +250,7 @@ interface SaveData {
   coins: number;
   powerLevel: number;
   incomeLevel: number;
-  criticalLevel: number;
+  momentumLevel: number;
   totalRounds: number;
   totalGlassBroken: number;
   currentWorldLevel: number;
@@ -286,7 +286,7 @@ LocalStorage anahtarı: `hammer-fall:save:v1`. Her tamamlanan tur, başarılı g
 Three.js sahnesi, basit geometrik çekiç, cam kutusu parkuru, tek vuruş, kamera takibi, kırılma animasyonu ve tur sonucu. Gerçek reklam ve harici 3D model yok.
 
 ### Aşama 2 — İlerleme ve ekonomi
-Üç geliştirme, HC bakiyesi, güç/dayanıklılık hesabı, kritik vuruş, çekiç evrimi, maliyetler, dünya seviyeleri, üç kontrol noktası, tek seferlik bonuslar, seviye rekorları ve LocalStorage kaydı.
+Üç geliştirme, HC bakiyesi, güç/dayanıklılık hesabı, Momentum, çekiç evrimi, maliyetler, dünya seviyeleri, üç kontrol noktası, tek seferlik bonuslar, seviye rekorları ve LocalStorage kaydı.
 
 ### Aşama 3 — Görsel kalite
 Yedi çekiç görünümü, cam ve jeton efektleri, sesler, responsive HUD, sonuç ekranı ve ayarlar.
@@ -303,7 +303,7 @@ Mobil/masaüstü performans, Safari/Chrome/Firefox uyumluluğu, kayıt testleri,
 - Bir vuruş yalnızca gücün yettiği camları kırar; sonuç matematiksel olarak tutarlıdır.
 - Üç geliştirme doğru özellikleri değiştirir; yetersiz bakiye işlemi engeller.
 - Beş güç geliştirmesinden sonra model değişir; önceki ilerleme korunur.
-- Kritik vuruş tur başına bir kez hesaplanır.
+- Momentum yalnızca o turda birikir. Tasarruf sonraki camın güç maliyetine uygulanır.
 - Her seviyede üç özel yuvarlak kapsül vardır; aynı kontrol noktası tekrar geçildiğinde veya sayfa yenilendiğinde bonus tekrarlanmaz.
 - Normal kutu ödülleri tekrar kazanılabilir; 2× reklam özel bonusu çoğaltmaz.
 - Rekor yalnızca artar; seviye sonu sonraki seviyeyi açar ve geliştirmeler korunur.

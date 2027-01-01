@@ -12,8 +12,8 @@ const art = {
     '<g stroke="#803810" stroke-width="2.5" fill="#ffab12">' +
     [48, 40, 32, 24].map((y) => '<rect x="4" y="' + y + '" width="36" height="10" rx="5"/>').join('') +
     '<ellipse cx="22" cy="24" rx="18" ry="6" fill="#fff571"/><circle cx="41" cy="39" r="19" fill="#ffe241"/><circle cx="41" cy="39" r="14" fill="#ffae09"/></g><path d="M36 31v16m10-16v16m-10-8h10" fill="none" stroke="#fff981" stroke-width="5"/><path d="M47 1l3 8 8 3-8 3-3 8-3-8-8-3 8-3Z" fill="white"/>',
-  critical:
-    '<path d="M32 4l5 12L55 9l-7 16 14 5-15 9 9 15-20-7-9 13-4-15-19 5 9-15L2 24l17-1-2-13 12 9Z" fill="#ff7543" stroke="#722240" stroke-width="3"/><path d="M38 3 12 37h17l-5 23 29-37H36Z" stroke="#74253b" stroke-width="3" fill="#ffdf10"/><path d="m34 14-16 20h5Z" fill="#fff"/>',
+  momentum:
+    '<circle cx="32" cy="32" r="27" fill="#302665" stroke="#76fff1" stroke-width="5"/><path d="M14 19h12l11 13-11 13H14l11-13Zm17-5h12l15 18-15 18H31l15-18Z" fill="#65ffec" stroke="#132459" stroke-width="2"/>',
   gear: '<path fill="white" fill-rule="evenodd" d="M26 4h12l2 8 6 3 8-2 6 10-6 6v6l6 6-6 10-8-2-6 3-2 8H26l-2-8-6-3-8 2-6-10 6-6v-6l-6-6 6-10 8 2 6-3Zm6 17a11 11 0 1 0 0 22 11 11 0 1 0 0-22"/>',
   trophy:
     '<path d="M17 10h30v12q0 15-12 18v8h10v8H19v-8h10v-8Q17 37 17 22ZM17 15H5q0 21 16 19m26-19h12q0 21-16 19" fill="#ffcf37" stroke="#ffed8a" stroke-width="4"/>',

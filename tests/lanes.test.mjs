@@ -42,8 +42,8 @@ test('all layouts offer an adjacent paying path to the finish and every kind of 
         paying.push(row[target])
         lane = target
       }
-      const strike = resolveRound(save, () => 0)
-      const result = resolvePath(save, strike.power, strike.critical, paying)
+      const strike = resolveRound(save)
+      const result = resolvePath(save, strike.power, paying)
       assert.equal(result.completed, true)
       assert.equal(result.normal, strike.normal)
     }
@@ -52,43 +52,43 @@ test('all layouts offer an adjacent paying path to the finish and every kind of 
 
 test('charge extends a strike, traps shorten it, and unaffordable rows have no effect', () => {
   const save = defaultSave()
-  const charged = resolvePath(save, 2, false, ['coins', 'charge', 'coins', 'gold'])
+  const charged = resolvePath(save, 2, ['coins', 'charge', 'coins', 'gold'])
   assert.equal(charged.broken, 4)
   assert.equal(charged.remaining, 16)
   assert.equal(charged.normal, 12)
   assert.equal(charged.laneBonus, 5)
-  const risky = resolvePath(save, 16, false, ['trap', 'charge', 'coins'])
+  const risky = resolvePath(save, 16, ['trap', 'charge', 'coins'])
   assert.equal(risky.broken, 1)
   assert.equal(risky.remaining, 0)
   assert.equal(risky.normal, 0)
-  assert.equal(resolvePath(save, 10, false, ['trap']).remaining, 0)
-  assert.equal(resolvePath(save, 0, false, ['charge']).remaining, 0)
+  assert.equal(resolvePath(save, 10, ['trap']).remaining, 0)
+  assert.equal(resolvePath(save, 0, ['charge']).remaining, 0)
   assert.deepEqual(save, defaultSave())
 })
 
 test('a shield blocks one trap, empty jars still cost power and count toward capsules', () => {
   const save = defaultSave()
   const kinds = ['shield', 'empty', 'trap', 'trap']
-  const partial = resolvePath(save, 80, true, kinds.slice(0, 2))
+  const partial = resolvePath(save, 80, kinds.slice(0, 2))
   assert.equal(partial.shielded, true)
   assert.equal(partial.remaining, 78)
-  const blocked = resolvePath(save, 80, true, kinds.slice(0, 3))
+  const blocked = resolvePath(save, 80, kinds.slice(0, 3))
   assert.equal(blocked.blockedTrap, true)
   assert.equal(blocked.remaining, 77)
-  const result = resolvePath(save, 80, true, kinds)
+  const result = resolvePath(save, 80, kinds)
   assert.equal(result.blockedTrap, false)
   assert.equal(result.shielded, false)
   assert.equal(result.remaining, 61)
   assert.equal(result.broken, 4)
   assert.equal(result.normal, 0)
   assert.equal(result.bonus, 10)
-  assert.equal(result.critical, true)
+  assert.equal(result.momentum, 0)
   assert.equal(result.power, 80)
 })
 
 test('gold pays a fixed extra 5 HC, settlement is unique and the ad only doubles normal income', async () => {
   const save = { ...defaultSave(), incomeLevel: 2 }
-  const result = resolvePath(save, 30, false, ['gold', 'gold'])
+  const result = resolvePath(save, 30, ['gold', 'gold'])
   assert.equal(result.normal, 8)
   assert.equal(result.laneBonus, 10)
   const earned = settleRound(save, result, 'flip')

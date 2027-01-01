@@ -622,9 +622,9 @@ section {
   --light: #5ceeb0;
   --dark: #149979;
 }
-.critical {
-  --light: #e68afa;
-  --dark: #933add;
+.momentum {
+  --light: #54e5ed;
+  --dark: #6044da;
 }
 .upgrade svg {
   grid-row: 1/3;
@@ -742,9 +742,6 @@ strong i {
   opacity: 0;
   color: #fff48d;
   font-size: 2rem;
-}
-.charged #flash {
-  color: #ff679e;
 }
 .hit-bonus,
 #flash {
@@ -937,7 +934,7 @@ input {
     padding: 0.4rem 0.55rem;
   }
   .playing #track {
-    top: calc(max(1.6dvh, env(safe-area-inset-top)) + 3.96rem);
+    top: calc(max(1.6dvh, env(safe-area-inset-top)) + 6rem);
     left: 31.5%;
     width: 46%;
     height: 0.63rem;
@@ -953,7 +950,7 @@ input {
     font-size: 0.71rem;
   }
   .playing #percent {
-    left: calc(100% + 2.8rem);
+    left: calc(100% + 2.45rem);
     bottom: auto;
     top: 50%;
     transform: translate(-50%, -50%);
@@ -1060,7 +1057,7 @@ input {
   }
 
   .playing #flash {
-    top: calc(max(1.6dvh, env(safe-area-inset-top)) + 5.45rem);
+    top: calc(max(1.6dvh, env(safe-area-inset-top)) + 7.25rem);
     left: 50%;
     width: 95%;
     font-size: 1.46rem;
@@ -1069,7 +1066,38 @@ input {
     font-size: min(0.94rem, 3.55vw);
   }
 
-  .playing #flash.critical-hit {
+  .playing #flash.final-stretch {
     top: 60%;
   }
+}
+#momentum {
+  position: absolute;
+  inset: calc(100% + 5px) -2px auto;
+  display: flex;
+  align-items: center;
+  padding: .16rem .44rem;
+  gap: .28rem;
+  color: #7ffff0;
+  font-size: min(.83rem, 3.1vw);
+  background: #211944f5;
+  border: 2px solid #151337;
+  border-radius: 2rem;
+}
+#momentum svg { width: 1.45em; height: 1.45em }
+#momentum span { flex: 1; background: #51497d; border-radius: 1em; overflow: hidden }
+#momentum i {
+  display: block;
+  height: .55em;
+  transform-origin: left;
+  background: linear-gradient(90deg,#9964ff,#2efadc);
+}
+#momentum.full { box-shadow: 0 0 .7rem #44ffdf; border-color: #79fffa }
+@media (prefers-reduced-motion: no-preference) {
+  #momentum i { transition: transform .18s ease-out }
+}
+@media (max-width: 430px) {
+  .momentum .name { font-size: min(.86rem, 3.36vw) }
+}
+@media (min-width: 631px) and (orientation: landscape), (min-width: 811px) {
+  .momentum .name { font-size: .78rem }
 }

@@ -8,7 +8,7 @@ test('the last shatter cannot advance or pay before landing, including at low fr
   for (const reduced of [true, false]) {
     for (const fps of [16, 30, 60, 120]) {
       let save = defaultSave()
-      const round = resolveRound(save, () => 1)
+      const round = resolveRound(save)
       assert.equal(round.completed, true)
       const drop = new Landing(reduced)
       let impacts = 0

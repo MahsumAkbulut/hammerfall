@@ -1,3 +1,5 @@
+import { planFlip, sampleFlip } from './Flip'
+import { Energy } from './Energy'
 import {
   DirectionalLight,
   HemisphereLight,
@@ -44,9 +46,12 @@ export class SceneManager {
     new RingGeometry(0.94, 1, 48),
     new MeshBasicMaterial({ transparent: true, depthWrite: false }),
   )
+  private energy = new Energy()
   private tier = 0
   private time = 0
   private low = false
+  private slowFrames = 0
+  private resolutionCap = 1.5
   private shake = 0
   private motion?: {
     elapsed: number
@@ -55,9 +60,9 @@ export class SceneManager {
     nextImpact: number
     stoppedAt?: number
     landing?: Landing
-    critical: boolean
+    momentum: number
     onLand: () => void
-    flip?: { from: number; start: number; duration: number }
+    flip?: ReturnType<typeof planFlip>
     onImpact: (index: number, lane: number, offset: number) => RoundResult
     done?: () => void
   }
@@ -75,7 +80,7 @@ export class SceneManager {
     rim.position.set(2, 4, -5)
     this.scene.add(this.hammer, new HemisphereLight(0xfff6ff, 0xbb99e0, 1.9), key, rim)
     this.ripple.rotation.x = -Math.PI / 2
-    this.scene.add(this.ripple, this.podium)
+    this.scene.add(this.energy.mesh, this.ripple, this.podium)
     this.camera.rotation.x = -0.24
     this.resize()
     window.addEventListener('resize', () => {
@@ -94,7 +99,7 @@ export class SceneManager {
     this.center = height * (h < 530 && w > h ? 0.015 : -0.034)
     this.start = height * 0.235
     this.idleScale = Math.min(1.56, height / 12.4)
-    this.course.setSpacing(Math.max(BOX_SPACING, height * 0.53))
+    this.setSpacing(height)
     Object.assign(this.camera, {
       left: -width / 2,
       right: width / 2,
@@ -102,8 +107,13 @@ export class SceneManager {
       bottom: -height / 2,
     })
     this.camera.updateProjectionMatrix()
-    this.renderer.setPixelRatio(Math.min(devicePixelRatio, this.low ? 1 : 1.5))
+    this.renderer.setPixelRatio(Math.min(devicePixelRatio, this.low ? 1 : this.resolutionCap))
     this.renderer.setSize(w, h, false)
+  }
+
+  private setSpacing(height: number) {
+    const interval = flightTime(this.landscapeLevel || 1, 0)
+    this.course.setSpacing(Math.max(BOX_SPACING, height * 0.53) * (1 + (0.9 - interval) * 0.32))
   }
 
   reset(save: SaveData, arriving = false) {
@@ -125,6 +135,7 @@ export class SceneManager {
     const world = worlds[save.currentWorldLevel - 1]
     if (this.landscapeLevel !== world.level) {
       this.landscapeLevel = world.level
+      this.setSpacing(this.camera.top * 2)
       drawLandscape(this.sky, world.level, this.low)
     }
     this.course.reset(
@@ -145,21 +156,20 @@ export class SceneManager {
 
   play(
     power: number,
-    critical: boolean,
     onImpact: (index: number, lane: number, offset: number) => RoundResult,
     onLand: () => void,
     done: () => void,
   ) {
     this.arrival = 0
-    this.course.setPower(power, false, critical)
-    this.ripple.material.color.setHex(critical ? 0xff5486 : impactColor(this.tier))
+    this.course.setPower(power, false, false)
+    this.ripple.material.color.setHex(impactColor(this.tier))
     this.motion = {
       nextImpact: firstImpact,
       elapsed: 0,
       hits: 0,
       lane: 0,
       onImpact,
-      critical,
+      momentum: 0,
       onLand,
       done,
     }
@@ -171,16 +181,10 @@ export class SceneManager {
     const next = m.lane + direction
     if (Math.abs(next) > 1) return m.lane
     const timeLeft = m.nextImpact - m.elapsed
-    const from = this.lanePosition(m)
-    m.flip = { from, start: m.elapsed, duration: Math.max(0.001, Math.min(0.36, timeLeft)) }
+    const from = m.flip ? sampleFlip(m.flip, m.elapsed) : { lane: m.lane, roll: 0, arc: 0 }
+    m.flip = planFlip(from, next, direction, m.elapsed, timeLeft)
     m.lane = next
     return next
-  }
-
-  private lanePosition(m: NonNullable<SceneManager['motion']>) {
-    if (!m.flip) return m.lane
-    const progress = Math.min(1, (m.elapsed - m.flip.start) / m.flip.duration)
-    return m.flip.from + (m.lane - m.flip.from) * smooth(progress)
   }
 
   pause(paused: boolean) {
@@ -201,7 +205,16 @@ export class SceneManager {
     if ((this.low || (!this.motion && !this.transformation && !this.arrival)) && now - this.last < 31)
       return
     this.dirty = false
-    const dt = this.last ? Math.min(0.06, (now - this.last) / 1000) : 0
+    const dt = this.last ? Math.min(0.12, (now - this.last) / 1000) : 0
+    // Limit work on sustained slow devices without changing the simulation or sky cache.
+    if (this.motion?.done && !this.low && this.resolutionCap > 0.75) {
+      this.slowFrames = dt > 0.026 ? this.slowFrames + 1 : Math.max(0, this.slowFrames - 1)
+      if (this.slowFrames >= 30) {
+        this.slowFrames = 0
+        this.resolutionCap = Math.max(0.75, Math.min(devicePixelRatio, this.resolutionCap) * 0.75)
+        this.renderer.setPixelRatio(this.resolutionCap)
+      }
+    }
     this.last = now
     this.draw(now, dt)
   }
@@ -224,10 +237,6 @@ export class SceneManager {
     this.arrival = Math.max(0, this.arrival - dt)
     const arriving = smooth(this.arrival / 0.56)
     zoom *= 1 - 0.14 * arriving
-    if (motion?.critical && !reduced.matches) {
-      const pulse = Math.min(1, Math.max(0, (motion.elapsed + dt - firstImpact + 0.15) / 0.42))
-      zoom *= 1 + 0.065 * Math.sin(pulse * Math.PI)
-    }
     if (zoom !== this.camera.zoom) {
       this.camera.zoom = zoom
       this.camera.updateProjectionMatrix()
@@ -236,27 +245,31 @@ export class SceneManager {
     let x = (this.camera.right < 7.7 ? -1.15 : -0.72) * scale
     let yaw = -0.39
     let z = 0
+    let arc = 0
+    let speed = 0
     if (motion) {
       motion.elapsed += dt
       const wind = Math.min(1, motion.elapsed / 0.58)
       const swing = ease(Math.min(1, Math.max(0, (motion.elapsed - 0.58) / (firstImpact - 0.58))))
-      if (motion.stoppedAt === undefined && motion.elapsed >= motion.nextImpact) {
+      const contact = motion.stoppedAt === undefined && motion.elapsed >= motion.nextImpact
+      if (contact) {
         const row = motion.hits
         const hitX = motion.lane * LANE_SPACING
         this.ripple.position.set(hitX, 0.7 - row * spacing, 0)
         const result = motion.onImpact(row, motion.lane, (hitX * zoom) / (this.camera.right * 2))
+        motion.momentum = result.momentum
         if (result.broken > row) {
           this.course.breakBox(row, motion.lane, result.blockedTrap)
-          this.course.setPower(result.remaining, !!result.shielded, motion.critical)
+          this.course.setPower(result.remaining, !!result.shielded, result.momentum >= 75, result.discount, result.carry)
           motion.hits++
         } else this.course.crackBox(row, motion.lane)
         if (result.completed || result.broken === row) {
           motion.stoppedAt = motion.nextImpact
           if (result.completed) motion.landing = new Landing(reduced.matches)
         } else motion.nextImpact += flightTime(this.landscapeLevel, row)
-        this.shake = motion.critical ? 1.28 : 0.78
+        this.shake = 0.78 + motion.momentum * 0.003
       }
-      const stoppedFor = motion.stoppedAt === undefined ? -1 : motion.elapsed - motion.stoppedAt
+      const stoppedFor = motion.stoppedAt === undefined ? -1 : contact ? 0 : motion.elapsed - motion.stoppedAt
       const flight = motion.landing?.sample(stoppedFor)
       if (flight) {
         finish = flight.progress
@@ -269,7 +282,9 @@ export class SceneManager {
         }
       }
       let travel = motion.hits
-      if (flight) travel = motion.hits - 1 + flight.progress
+      // Draw the exact contact pose even when a frame straddles the collision.
+      if (contact && motion.stoppedAt === undefined) travel = motion.hits - 1
+      else if (flight) travel = motion.hits - 1 + flight.progress
       else if (motion.stoppedAt === undefined && motion.hits > 0) {
         const duration = flightTime(this.landscapeLevel, motion.hits - 1)
         travel -= (motion.nextImpact - motion.elapsed) / duration
@@ -283,21 +298,25 @@ export class SceneManager {
         1.875 * swing +
         bounce -
         spacing * (travel + 0.28 * (accelerate(travel % 1) - (travel % 1)))
-      const lane = this.lanePosition(motion) * (1 - smooth(finish))
+      const pose = motion.flip && sampleFlip(motion.flip, motion.elapsed)
+      const lane = (pose?.lane ?? motion.lane) * (1 - smooth(finish))
+      if (motion.hits && motion.stoppedAt === undefined)
+        speed = 0.54 / flightTime(this.landscapeLevel, motion.hits - 1)
+      else if (!motion.hits) speed = swing * 0.6
       const tuck = Math.min(1, motion.elapsed / 0.45)
       scale += (1 - scale) * tuck
       x = x * (1 - tuck) + lane * LANE_SPACING
       yaw -= Math.max(0, lane) * 0.85
       turn = (1.21 - 0.38 * lift) * (1 - swing) + (Math.PI / 2) * swing - bounce * 0.62
-      if (motion.flip) {
-        const flip = motion.flip
-        const progress = Math.min(1, (motion.elapsed - flip.start) / flip.duration)
-        if (!reduced.matches && flip.duration > 0.18) {
-          turn += Math.sign(flip.from - motion.lane) * Math.PI * 2 * smooth(progress)
-          z = 2.3 * Math.sin(progress * Math.PI)
-          y += 0.55 * Math.sin(progress * Math.PI)
+      if (motion.flip && pose) {
+        if (!reduced.matches) {
+          arc = pose.arc
+          turn += pose.roll
+          z = 1.9 * arc
+          y += 0.69 * arc
+          yaw += 0.32 * arc
         }
-        if (progress >= 1) motion.flip = undefined
+        if (motion.elapsed >= motion.flip.start + motion.flip.duration) motion.flip = undefined
       }
       if (flight && !reduced.matches) {
         turn -= 0.45 * Math.sin(Math.PI * finish)
@@ -313,7 +332,7 @@ export class SceneManager {
         done()
       }
     }
-    this.shake = Math.max(0, this.shake - dt * 5)
+    this.shake = Math.max(0, this.shake - Math.min(dt, 0.05) * 5)
     this.ripple.visible = this.shake > 0 && !reduced.matches
     this.ripple.scale.setScalar(0.6 + (1 - this.shake) * 2.15)
     this.ripple.material.opacity = Math.min(1, this.shake)
@@ -345,11 +364,14 @@ export class SceneManager {
       12.25,
     )
     this.course.update(dt, depth, this.low || reduced.matches)
-    scrollLandscape(descent + arriving * 0.84)
+    if (motion) this.energy.update(this.hammer.position, this.time, impactColor(this.tier),
+      motion.momentum, speed, arc, this.ripple.position, this.shake, this.low, reduced.matches)
+    scrollLandscape(descent + arriving * 0.84, speed)
     this.renderer.render(this.scene, this.camera)
   }
 
   rewind() {
+    this.energy.reset()
     this.motion = undefined
   }
 }

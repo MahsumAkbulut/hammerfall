@@ -3,13 +3,13 @@ import { drawHorizon } from './Horizon.ts'
 import { drawSkyIslands } from './SkyIslands.ts'
 import { worlds } from '../config/worldLevels.ts'
 
-let paintDepth: ((depth: number) => void) | undefined
+let paintDepth: ((depth: number, speed: number) => void) | undefined
 let layers: HTMLCanvasElement[] | undefined
 export const swingTravel = 0.36
 const skyOverscan = 0.17
 
-export function scrollLandscape(depth: number) {
-  paintDepth?.(depth)
+export function scrollLandscape(depth: number, speed = 1) {
+  paintDepth?.(depth, speed)
 }
 
 // Each cloud bank is painted once, including any lobes crossing the tile seam.
@@ -74,11 +74,11 @@ function makeWind(w: number, h: number, level: number) {
       opacity: 0.16 + random() * 0.34,
     }
   })
-  return (ctx: CanvasRenderingContext2D, distance: number) => {
+  return (ctx: CanvasRenderingContext2D, distance: number, speed: number) => {
     ctx.fillStyle = '#ffffff'
     for (const { x, top, length, width, side, opacity } of streaks) {
       const y = (top + h - (distance % h)) % h
-      ctx.globalAlpha = opacity
+      ctx.globalAlpha = opacity * speed
       ctx.beginPath()
       for (let offset = y; offset < h + length; offset += h) {
         ctx.moveTo(x, offset)
@@ -132,16 +132,26 @@ export function drawLandscape(canvas: HTMLCanvasElement, level = 1, low = false)
   }
   let previous = -1
   let moving = false
-  paintDepth = (depth) => {
+  paintDepth = (depth, speed) => {
     const distance = reduced.matches ? 0 : Math.round(depth * distancePerRow)
     if (previous === distance && !moving) return
     moving = previous >= 0 && distance > previous
     previous = distance
     const shift = Math.round(extra * Math.min(1, distance / totalDistance))
     screen.drawImage(sky, 0, -shift)
+    const progress = Math.min(1, distance / totalDistance)
+    // Indigo mid-flight haze gives way to a warm lower cloud deck.
+    screen.fillStyle = '#5546bc'
+    screen.globalAlpha = 0.35 * Math.sin(progress * Math.PI) ** 2
+    screen.fillRect(0, 0, width, height)
+    screen.globalAlpha = 1 - 0.45 * Math.sin(progress * Math.PI) ** 2
     tileAt(far, distance * 0.31)
+    screen.fillStyle = '#ffb851'
+    screen.globalAlpha = Math.max(0, progress - 0.66)
+    screen.fillRect(0, 0, width, height)
+    screen.globalAlpha = 1
     tileAt(near, distance)
-    if (moving) wind?.(screen, distance * 1.6)
+    if (moving) wind?.(screen, distance * 1.6, speed)
   }
-  paintDepth(0)
+  paintDepth(0, 0)
 }

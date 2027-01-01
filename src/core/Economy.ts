@@ -16,11 +16,10 @@ export function incomePercent(level: number) {
 }
 
 export function stats(save: SaveData) {
-  const { power, criticalPerThousand } = balance
-  const chance = criticalPerThousand.start + (save.criticalLevel - 1) * criticalPerThousand.step
+  const { power, momentum } = balance
   return {
     power: statValue(save.powerLevel, power),
     income: incomePercent(save.incomeLevel) / 100,
-    critical: Math.min(criticalPerThousand.max, chance) / 1000,
+    momentum: (momentum.start + (save.momentumLevel - 1) * momentum.step) / 100,
   }
 }

@@ -1,4 +1,4 @@
-import { worlds } from '../config/worldLevels.ts'
+import { metresAt, worlds } from '../config/worldLevels.ts'
 import { addReward } from './Economy.ts'
 import type { SaveData } from './GameState.ts'
 import type { RoundResult } from './RoundResolver.ts'
@@ -10,7 +10,7 @@ export function settleRound(save: SaveData, result: RoundResult, id: string): Sa
 
   const { world, broken, completed, checkpoints } = result
   const next = completed ? Math.min(world + 1, worlds.length) : world
-  const best = Math.max(save.bestDepthByLevel[world] ?? 0, broken)
+  const best = Math.max(save.bestDepthByLevel[world] ?? 0, metresAt(world, broken))
   return {
     ...save,
     coins: addReward(save.coins, result.normal + result.bonus + result.laneBonus),

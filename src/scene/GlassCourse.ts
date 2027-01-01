@@ -21,7 +21,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { Effects } from './Effects.ts'
 import { makeIndicator, makeSymbol, type Breakability } from './JarArt.ts'
 import type { JarKind } from '../core/Lanes.ts'
-import { resistanceAt } from '../core/RoundResolver.ts'
+import { hitCost, resistanceAt } from '../core/RoundResolver.ts'
 import { balance } from '../config/balance.ts'
 
 export const BOX_SPACING = 8.15
@@ -379,7 +379,9 @@ export class GlassCourse {
   private world = 1
   private power = 0
   private shielded = false
-  private critical = false
+  private discount = 0
+  private carry = 0
+  private energized = false
   private crackAge = 0
   private crackExtent = 1
   private broken: number[] = []
@@ -447,10 +449,12 @@ export class GlassCourse {
     if (this.first >= 0) this.placeRows(this.first)
   }
 
-  setPower(power: number, shielded: boolean, critical: boolean) {
+  setPower(power: number, shielded: boolean, energized: boolean, discount = 0, carry = 0) {
+    this.discount = discount
+    this.carry = carry
     this.power = power
     this.shielded = shielded
-    this.critical = critical
+    this.energized = energized
     this.updateIndicators()
   }
 
@@ -458,7 +462,7 @@ export class GlassCourse {
     if (this.first < 0) return
     for (let index = this.first; index < this.first + this.rows.length; index++) {
       const active = index >= this.broken.length && index < this.total
-      const resistance = active ? resistanceAt(this.world, index) : 0
+      const resistance = active ? hitCost(resistanceAt(this.world, index), this.discount, this.carry) : 0
       const row = this.rows[index % this.rows.length]
       for (let column = 0; column < row.length; column++) {
         const indicator = row[column].indicator
@@ -475,7 +479,8 @@ export class GlassCourse {
   reset(world: number, claimedDepths: number[], checkpoints: number[], layout: JarKind[][] = []) {
     this.world = world
     this.power = balance.power.start
-    this.critical = this.shielded = false
+    this.discount = this.carry = 0
+    this.energized = this.shielded = false
     this.total = checkpoints.at(-1) ?? 12
     this.checkpoints = checkpoints
     this.claimed = claimedDepths
@@ -557,7 +562,7 @@ export class GlassCourse {
     this.fractured.add(this.cracks)
     this.crackAge = 0
     const resistance = resistanceAt(this.world, index)
-    this.crackExtent = this.critical
+    this.crackExtent = this.energized
       ? 1
       : 0.74 + 0.26 * Math.min(1, resistance / Math.max(1, this.power))
     this.markers[this.checkpoints.indexOf(index + 1)]?.group.removeFromParent()
@@ -568,7 +573,7 @@ export class GlassCourse {
       this.low,
       kind,
       blocked,
-      this.critical,
+      this.energized,
       index + 1 === this.total,
     )
     this.broken.push(lane)

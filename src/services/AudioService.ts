@@ -61,12 +61,12 @@ export class AudioService {
     this.sync(save)
   }
 
-  impact(kind: JarKind | 'landing', blocked: boolean, critical: boolean) {
+  impact(kind: JarKind | 'landing', blocked: boolean, energized: boolean) {
     if (!this.enabled || this.paused) return
     const sound = blocked ? 'shield' : kind
     const [from, to, duration] = accents[sound]
     if (kind === 'landing') this.effect('stop')
-    else this.effect('hit', (critical ? 1.13 : 1) * (0.74 + from / 2700))
+    else this.effect('hit', (energized ? 1.13 : 1) * (0.74 + from / 2700))
     if (sound === 'gold' || sound === 'coins' || sound === 'landing') {
       this.effect('pickup', sound === 'coins' ? 1.6 : sound === 'gold' ? 1.24 : 0.96)
     }

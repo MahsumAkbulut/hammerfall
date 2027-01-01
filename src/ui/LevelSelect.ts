@@ -6,20 +6,20 @@ import { skyTheme } from '../scene/SkyArt'
 import { icon } from './icons'
 import './level-select.css'
 
-function levelCard(save: SaveData, level: number, boxes: number) {
+function levelCard(save: SaveData, level: number, metres: number) {
   const best = save.bestDepthByLevel[level] ?? 0
   const locked = level > save.highestUnlockedWorldLevel
   const current = level === save.currentWorldLevel
-  const cleared = !locked && (best >= boxes || level < save.highestUnlockedWorldLevel)
+  const cleared = !locked && (best >= metres || level < save.highestUnlockedWorldLevel)
   const state = locked ? t.locked : cleared ? t.cleared : t.unlocked
-  const progress = locked ? t.goal + ' ' + boxes + ' m' : t.best + ' ' + best + ' / ' + boxes + ' m'
+  const progress = locked ? t.goal + ' ' + metres + ' m' : t.best + ' ' + best + ' / ' + metres + ' m'
   const { top, middle, haze } = skyTheme(level)
   return `<button data-action="world-${level}" ${locked ? 'disabled' : ''} ${current ? 'aria-current="step" autofocus' : ''}
     aria-label="${t.level} ${level}, ${state}, ${progress}">
     <span class="level-view" data-level="${level}" style="background:linear-gradient(${top},${middle},${haze})"></span>
     <span class="level-id">${level}</span>
     ${locked ? '<span class="level-lock">' + icon('lock') + '</span>' : cleared ? '<span class="level-done">✓</span>' : ''}
-    <small>${locked ? icon('flag') : icon('trophy')}${locked ? '' : best + ' / '}${boxes} m</small>
+    <small>${locked ? icon('flag') : icon('trophy')}${locked ? '' : best + ' / '}${metres} m</small>
   </button>`
 }
 
@@ -72,7 +72,7 @@ function previews(dialog: HTMLDialogElement, grid: HTMLElement) {
 }
 
 export function showLevels(dialog: HTMLDialogElement, save: SaveData) {
-  const cards = worlds.map(({ level, boxes }) => levelCard(save, level, boxes)).join('')
+  const cards = worlds.map(({ level, metres }) => levelCard(save, level, metres)).join('')
   dialog.innerHTML = `<h1 id="title">${t.levels}</h1>
     <div class="level-summary">
       <span>${icon('flag')}${t.level} ${save.currentWorldLevel}</span>
