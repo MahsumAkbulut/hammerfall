@@ -1,12 +1,11 @@
-import { wingDesign } from '../config/wings'
 import { en as t } from '../i18n/en'
 import { icon, coin } from './icons'
-import { hammerArt, hammerCollection } from './HammerCollection'
+import { hammerArt, hammerCollection, wingArt, wingCollection } from './HammerCollection'
 import { showLevels } from './LevelSelect'
 import { metresAt } from '../config/worldLevels'
 import './collection.css'
 import './victory.css'
-import { evolution, tiers, tierIndex, upgradesPerTier, upgradeStep } from '../config/hammerTiers'
+import { evolution, tiers, tierIndex, unlockLevel, upgradesPerTier, upgradeStep } from '../config/hammerTiers'
 import { balance } from '../config/balance'
 import type { JarKind } from '../core/Lanes'
 import {
@@ -34,7 +33,7 @@ function progress(filled: number, attributes: string) {
 const stat = (save: SaveData, key: UpgradeKey) => {
   const n = stats(save)[key]
   if (key === 'income') return n.toFixed(1) + '×'
-  return key === 'power' ? String(n) : Number((100 * n).toFixed(1)) + '%'
+  return String(n)
 }
 
 export class HUD {
@@ -46,7 +45,8 @@ export class HUD {
         <div class="wallet"><div class="balance" aria-label="${t.coins}">${coin}<span id="coins"></span></div>
         <button id="collection" data-action="collection" aria-haspopup="dialog">
           <span id="models"></span><span id="tier"></span><span id="evolution"></span>
-        </button></div>
+        </button>
+        <button id="wing-book" data-action="wing-collection" aria-haspopup="dialog" aria-label="${t.wingCollection}"></button></div>
         <button id="level" data-action="levels"><span></span><small></small></button>
         <div id="tools"><button aria-label="${t.guide}" data-action="guide">?</button><button id="gear" aria-label="${t.settings}" data-action="settings">${icon('gear')}</button></div>
       </header>
@@ -70,6 +70,9 @@ export class HUD {
     get('#warning').hidden = available
     get('#coins').textContent = format(save.coins)
     const tier = tierIndex(save.powerLevel)
+    const wing = tierIndex(save.wingsLevel)
+    get('#wing-book').innerHTML = wingArt(save.wingsLevel) +
+      `<span>${t.wings} <small>${wing + 1}/${t.wingNames.length}</small></span>`
     const emblem = tierIndex(save.currentWorldLevel)
     get('#gauge').innerHTML = hammerArt(emblem) + `<span>${tiers[emblem]}<br>${t.power}</span>`
     const { filled } = evolution(save.powerLevel)
@@ -122,11 +125,12 @@ export class HUD {
             : price > save.coins
               ? `data-short title="${t.shortfall} · ${format(price - save.coins)}"`
               : ''
-        const value =
-          stat(save, key) + (price !== null ? ' → ' + stat(upgrade(save, key, true), key) : '')
+        const value = key === 'wings'
+          ? price === null ? t.finalTier : t.nextHammer + ' · ' + t.lv + unlockLevel(tierIndex(save.wingsLevel) + 1)
+          : stat(save, key) + (price !== null ? ' → ' + stat(upgrade(save, key, true), key) : '')
         return `<div class="upgrade ${key}">
         <button data-action="${key}" ${attribute}>
-          ${key === 'wings' ? wingArt(save) : icon(key)}<span class="name">${t[key]} <small>${t.lv}${save[`${key}Level`]}</small></span>
+          ${key === 'wings' ? wingArt(save.wingsLevel) : icon(key)}<span class="name">${t[key]} <small>${t.lv}${save[`${key}Level`]}</small></span>
           <span class="stat">${value}</span>
           ${progress(upgradeStep(save[`${key}Level`]), 'class="steps"')}
           <strong>${price === null ? t.max : coin + format(price)}</strong>
@@ -308,8 +312,9 @@ export class HUD {
     showLevels(this.dialog, save)
   }
 
-  collection(save: SaveData) {
-    this.menu(t.collection, hammerCollection(save.powerLevel))
+  collection(save: SaveData, wings = false) {
+    if (wings) this.menu(t.wingCollection, wingCollection(save.wingsLevel))
+    else this.menu(t.collection, hammerCollection(save.powerLevel))
     const grid = get('.gallery')
     const active = get('.gallery [aria-current]')
     const stride = active.offsetHeight + parseFloat(getComputedStyle(grid).rowGap)
@@ -428,15 +433,4 @@ export class HUD {
       ).onfinish = () => piece.remove()
     }
   }
-}
-
-function wingArt(save: SaveData) {
-  const { feathers, color, trim } = wingDesign(save.currentWorldLevel, save.wingsLevel)
-  const fan = feathers.map(points =>
-    `<polygon points="${points.map(p => p.join(',')).join(' ')}" fill="${color}" stroke="${trim}" stroke-width=".07"/>`
-  ).join('')
-  return `<svg viewBox="-1.7 -1.7 3.4 3.4" aria-hidden="true">
-    <g transform="scale(1 -1)">${fan}</g><g transform="scale(-1 -1)">${fan}</g>
-    <path d="M0 -.44L.33 0 0 .48 -.33 0Z" fill="#ffed76" stroke="#692253" stroke-width=".08"/>
-  </svg>`
 }

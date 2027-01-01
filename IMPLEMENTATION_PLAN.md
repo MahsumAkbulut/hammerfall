@@ -66,3 +66,6 @@ Kullanıcının ikinci tasarım isteği doğrultusunda aşağıdaki değişiklik
 
 ### Kanatlar
 Aura yerine sapta kristal kanatlar görünür. Bölüm 5 ve katlarında renk ve biçim, her beş kart yükseltmesinde süsleme değişir. Eski Aura seviyeleri korunur.
+
+### Wings koleksiyonu
+Kanat modeli artık yalnız Wings kartının her beş seviyesinde değişir. Kart 100 seviyeye kadar yükselir. 21 modelin kilidi ve takılı model sol üstteki Wings düğmesinden görülür.

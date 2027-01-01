@@ -1,4 +1,4 @@
-import { upgradesPerTier } from './hammerTiers.ts'
+import { tierIndex } from './hammerTiers.ts'
 
 const colors = [
   '#7eeaff', '#ffae32', '#ec68ff', '#4af4ad', '#ff5366', '#749aff', '#ffed74',
@@ -7,11 +7,10 @@ const colors = [
 ]
 const trim = ['#294da4', '#813bd4', '#008d85', '#db3975', '#ed870b', '#ffcc38']
 
-export function wingDesign(world: number, level: number) {
-  const stage = Math.floor(world / upgradesPerTier)
-  const rank = Math.floor(level / upgradesPerTier)
-  const count = 3 + stage % 4
-  const length = 1.14 + level * 0.016
+export function wingDesign(level: number) {
+  const stage = tierIndex(level)
+  const count = 3 + Math.floor(stage / 5) + stage % 2
+  const length = 1.18 + stage * 0.025
   const feathers = Array.from({ length: count }, (_, i) => {
     const t = i / (count - 1)
     const angle = 0.26 + (stage % 3) * 0.1 - t * 1.15
@@ -21,5 +20,5 @@ export function wingDesign(world: number, level: number) {
     const width = 0.64 / count
     return [[0.12, 0], [x * 0.6, y * 0.6 + width], [x, y], [x * 0.65, y * 0.65 - width]]
   })
-  return { feathers, color: colors[stage], trim: trim[rank] }
+  return { feathers, color: colors[stage], trim: trim[stage % trim.length] }
 }

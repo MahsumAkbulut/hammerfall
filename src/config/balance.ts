@@ -3,7 +3,7 @@ const worldCount = 100
 export const balance = {
   power: { start: 30, step: 12, milestone: 3 },
   incomePercent: { start: 100, step: 20, milestone: 10 },
-  wings: { start: 4, step: 4, levels: 25 },
+  wings: { start: 1, step: 1, levels: 100 },
   durability: { start: 10, step: 2 },
   reward: { start: 3, step: 0.5 },
   checkpointRewards: [10, 20, 35],

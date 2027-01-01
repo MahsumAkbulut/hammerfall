@@ -2,8 +2,8 @@ import { BufferGeometry, Color, DoubleSide, Float32BufferAttribute, Mesh, MeshPh
 import { wingDesign } from '../config/wings.ts'
 
 // Fold each feather along its spine. All facets share one draw call.
-export function createWings(world: number, level: number) {
-  const { feathers, color, trim } = wingDesign(world, level)
+export function createWings(level: number) {
+  const { feathers, color, trim } = wingDesign(level)
   const positions: number[] = []
   const colors: number[] = []
   for (const side of [-1, 1]) {

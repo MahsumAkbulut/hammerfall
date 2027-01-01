@@ -106,7 +106,7 @@ test('maximum levels and the final record survive a save and reload', () => {
     ...defaultSave(),
     powerLevel: 100,
     incomeLevel: 100,
-    wingsLevel: 25,
+    wingsLevel: 100,
     currentWorldLevel: 100,
     highestUnlockedWorldLevel: 100,
   }

@@ -211,6 +211,7 @@ export class Game {
     if (action === 'smash') this.strike()
     if (action === 'levels') this.hud.levels(this.save)
     if (action === 'collection') this.hud.collection(this.save)
+    if (action === 'wing-collection') this.hud.collection(this.save, true)
     if (action === 'settings') this.hud.settings(this.save)
     if (action === 'guide') this.hud.guide()
     if (action === 'close') this.hud.dialog.close()
@@ -238,12 +239,14 @@ export class Game {
           ? 'income'
           : 'wings'
     const tier = tierIndex(next.powerLevel)
+    const wingEvolved = tierIndex(next.wingsLevel) !== tierIndex(this.save.wingsLevel)
     const evolved = tier !== tierIndex(this.save.powerLevel)
     this.commit(next)
     this.audio.effect('pickup', evolved ? 1.5 : 1.18)
     if (!evolved) {
       this.ready()
       this.hud.purchased(key)
+      if (wingEvolved) this.hud.flash(t.wingUnlocked + " · " + t.wingNames[tierIndex(next.wingsLevel)])
       return
     }
     this.phase = 'EVOLVING'

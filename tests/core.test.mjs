@@ -50,7 +50,7 @@ test('a single tutorial funds a power purchase and the next price rounds up', ()
   const stronger = upgrade(save, 'power')
   assert.equal(stronger.coins, 102)
   assert.equal(cost(stronger, 'power'), 42)
-  assert.deepEqual(stats(stronger), { power: 42, income: 1, wings: 0.04 })
+  assert.deepEqual(stats(stronger), { power: 42, income: 1, wings: 0.01 })
   for (const [state, count] of [
     [save, 6],
     [stronger, 7],
@@ -63,21 +63,21 @@ test('each upgrade changes its own stat and caps apply to free upgrades too', ()
   const save = { ...defaultSave(), coins: 55 }
   const richer = upgrade(save, 'income')
   assert.equal(richer.coins, 10)
-  assert.deepEqual(stats(richer), { power: 30, income: 1.2, wings: 0.04 })
+  assert.deepEqual(stats(richer), { power: 30, income: 1.2, wings: 0.01 })
   const hit = resolveRound(richer)
   assert.equal(hit.normal, 86)
   assert.equal(hit.bonus, 65)
   const faster = upgrade(save, 'wings')
   assert.equal(faster.coins, 0)
-  assert.deepEqual(stats(faster), { power: 30, income: 1, wings: 0.08 })
+  assert.deepEqual(stats(faster), { power: 30, income: 1, wings: 0.02 })
   for (const key of Object.keys(limits)) {
     const capped = { ...save, coins: 1_000_000, [key + 'Level']: limits[key] }
     assert.equal(cost(capped, key), null)
     assert.equal(upgrade(capped, key), capped)
     assert.equal(upgrade(capped, key, true), capped)
   }
-  assert.equal(stats({ ...save, wingsLevel: 24 }).wings, 0.96)
-  assert.equal(stats({ ...save, wingsLevel: 25 }).wings, 1)
+  assert.equal(stats({ ...save, wingsLevel: 96 }).wings, 0.96)
+  assert.equal(stats({ ...save, wingsLevel: 100 }).wings, 1)
 })
 
 test('every fifth step adds its own power or income milestone without changing other stats', () => {
@@ -97,7 +97,7 @@ test('every fifth step adds its own power or income milestone without changing o
 test('skins evolve at level multiples of five with no progress reset', () => {
   let save = { ...defaultSave(), coins: 2_000_000 }
   assert.equal(tiers.length, 21)
-  assert.deepEqual(limits, { power: 100, income: 100, wings: 25 })
+  assert.deepEqual(limits, { power: 100, income: 100, wings: 100 })
   for (let level = 1; level <= limits.power; level++) {
     assert.equal(save.powerLevel, level)
     assert.equal(tierIndex(level), Math.floor(level / 5))
@@ -115,7 +115,7 @@ test('prices increase continuously with an affordable early curve', () => {
     for (let level = 1; level < limits[key]; level++) {
       const price = cost({ ...defaultSave(), [key + 'Level']: level }, key)
       assert.ok(Number.isSafeInteger(price) && price > previous)
-      if (level <= 20 || key === 'wings') assert.equal(price, Math.ceil(base * growth ** (level - 1)))
+      if (level <= 20) assert.equal(price, Math.ceil(base * growth ** (level - 1)))
       previous = price
     }
   }

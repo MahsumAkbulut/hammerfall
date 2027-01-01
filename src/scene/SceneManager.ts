@@ -117,8 +117,8 @@ export class SceneManager {
     this.course.setSpacing(Math.max(BOX_SPACING, height * 0.53) * (1 + (0.9 - interval) * 0.32))
   }
 
-  private wings = createWings(1, 1)
-  private wingKey = '0-1'
+  private wings = createWings(1)
+  private wingKey = 0
 
   reset(save: SaveData, arriving = false) {
     this.arrival = arriving && !reduced.matches ? 0.56 : 0
@@ -131,12 +131,12 @@ export class SceneManager {
       this.scene.add(this.hammer)
       this.tier = tier
     }
-    const wingKey = tierIndex(save.currentWorldLevel) + '-' + save.wingsLevel
+    const wingKey = tierIndex(save.wingsLevel)
     if (this.wingKey !== wingKey) {
       this.wings.removeFromParent()
       this.wings.geometry.dispose()
       this.wings.material.dispose()
-      this.wings = createWings(save.currentWorldLevel, save.wingsLevel)
+      this.wings = createWings(save.wingsLevel)
       this.scene.add(this.wings)
       this.wingKey = wingKey
     }

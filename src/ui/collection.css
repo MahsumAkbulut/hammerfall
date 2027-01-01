@@ -166,3 +166,20 @@ dialog:has(.gallery) {
     margin-top: 0.6rem;
   }
 }
+#wing-book {
+  background: linear-gradient(#433778, #191836);
+  border: 2px solid #887add;
+  border-radius: .75rem;
+  margin-top: .35rem;
+  padding: .15rem .38rem;
+  gap: .25rem;
+  min-height: 2.55rem;
+  font-size: .8rem;
+  box-shadow: 0 2px #151335;
+}
+#wing-book small { display: block; color: #ffdf70 }
+#wing-book .wing-art { width: 2.25rem; height: auto }
+.collection-summary .wing-art { width: 3.5rem; height: auto; flex: none }
+.gallery .wing-art { width: 90%; height: auto; margin: .8rem 0 .22rem }
+.gallery .locked .wing-art { opacity: .72 }
+.wing-art { filter: drop-shadow(0 2px 1px #100e2899) }
