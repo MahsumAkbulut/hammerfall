@@ -4,7 +4,7 @@ import { Vector3 } from 'three'
 import { planFlip, sampleFlip } from '../src/scene/Flip.ts'
 import { Energy } from '../src/scene/Energy.ts'
 import { defaultSave, worlds } from '../src/core/GameState.ts'
-import { resolvePath, hitCost } from '../src/core/RoundResolver.ts'
+import { resolvePath } from '../src/core/RoundResolver.ts'
 import { flightTime, metresAt } from '../src/config/worldLevels.ts'
 import { SaveService } from '../src/services/SaveService.ts'
 
@@ -49,36 +49,6 @@ test('rapid retargets start on the sampled pose, then settle on the requested la
   assert.ok(Math.abs(Math.cos(contact.roll) - 1) < 1e-9)
 })
 
-test('savings apply on the next glass, scale with upgrades and never give free hits', () => {
-  const save = { ...defaultSave(), currentWorldLevel: 100 }
-  const path = Array(54).fill('coins')
-  let previous = 0
-  for (let momentumLevel = 1; momentumLevel <= 25; momentumLevel++) {
-    const state = { ...save, momentumLevel }
-    const first = resolvePath(state, 1200, ['coins'])
-    assert.equal(first.saved, 0)
-    assert.equal(first.momentum, 8 + (momentumLevel - 1) / 2)
-    const result = resolvePath(state, 1200, path)
-    assert.equal(result.momentum, 100)
-    assert.equal(result.saved, result.remaining)
-    assert.ok(result.saved > previous && result.saved <= 1200 * 0.32)
-    previous = result.saved
-    assert.equal(hitCost(1, result.discount, 9999), 1)
-  }
-})
-
-test('shields protect momentum, traps and misses drain it, new rounds start empty', () => {
-  const save = { ...defaultSave(), momentumLevel: 25, currentWorldLevel: 100 }
-  const path = Array(5).fill('coins')
-  const play = (kinds, power = 1200) => resolvePath(save, power, kinds)
-  assert.equal(play([...path, 'trap']).momentum, 55)
-  assert.equal(play([...path, 'shield', 'trap']).momentum, 100)
-  const failed = play([...path, 'coins'], 1200 - play(path).remaining)
-  assert.equal(failed.broken, 5)
-  assert.equal(failed.momentum, 55)
-  assert.equal(play([]).momentum, 0)
-})
-
 test('distance increases smoothly while the longest descent stays under 33 seconds', () => {
   let last = 0
   for (const { level, metres, boxes } of worlds) {
@@ -100,7 +70,7 @@ test('legacy investments, partial records and checkpoint receipts survive repeat
       highestUnlockedWorldLevel: 100, currentWorldLevel: 100, bestDepthByLevel: { 100: 9 } })
     const service = new SaveService({ getItem: () => raw, setItem: (_, data) => raw = data })
     const save = service.load()
-    assert.equal(save.momentumLevel, level)
+    assert.equal(save.auraLevel, level)
     assert.equal(save.coins, 6789)
     assert.equal(save.bestDepthByLevel[100], 500)
     assert.deepEqual(save.claimedCheckpointIds, ['100:1'])
@@ -122,4 +92,12 @@ test('energy uses one fixed buffer across long falls, low graphics and reduced m
   energy.reset()
   energy.update(pos, 201, 0xffffff, 0, 1, 1, pos, 1, true, true)
   assert.equal(energy.mesh.visible, false)
+})
+
+test('saved Momentum upgrades become cosmetic Aura without reducing glass costs', () => {
+  const service = new SaveService({ getItem: () => JSON.stringify({version: 2, momentumLevel: 25}) })
+  const save = service.load()
+  assert.equal(save.auraLevel, 25)
+  const path = Array(12).fill('coins')
+  assert.deepEqual(resolvePath(save, 30, path), resolvePath(defaultSave(), 30, path))
 })

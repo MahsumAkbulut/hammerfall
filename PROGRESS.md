@@ -104,3 +104,6 @@ Gerçek iOS Safari ve Android Chrome üzerinde dokunma, ses kilidi, bellek ve 30
 - GitHub Pages yayın kaynağı GitHub Actions olarak doğrulandı. Vite derleme ve önizleme yolu `/hammerfall/`, geliştirme yolu `/` olarak ayarlandı.
 - `main` dalında test ve derleme başarılı olursa iş akışı `dist` klasörünü yayımlar. Canlı yayın ilk çalıştırmadan sonra doğrulanacak.
 - Node 24.22.3 ile `npm ci`, `npm test` (57/57) ve `npm run build` başarılı. `npm run preview` üzerinden `/hammerfall/` altında sunulan 11 dosyanın içeriği derleme çıktısıyla birebir eşleşti.
+
+### GitHub Pages sürümü
+20fc8e3 üzerine uyarlama tamamlandı. 400 orta şerit denemesi, yönlendirmeli reklamsız kampanya, eski Momentum kayıtlarının Aura seviyesine aktarılması ve 12 test dosyası geçti. Üretim derlemesi ve /hammerfall/ yolunda Chromium WebGL dokunma testi başarılı. Fiziksel telefon denenmedi.

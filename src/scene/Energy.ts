@@ -51,11 +51,11 @@ export class Energy {
     this.mesh.setColorAt(i, this.tint.copy(this.color).multiplyScalar(alpha))
   }
 
-  update(pos: Vector3, time: number, edge: number, momentum: number, speed: number,
+  update(pos: Vector3, time: number, edge: number, aura: number, speed: number,
     arc: number, impact: Vector3, flash: number, low: boolean, reduced: boolean) {
     const { x, y, z } = pos
     this.mesh.count = 0
-    this.color.setHex(edge).lerp(this.mint, momentum / 160)
+    this.color.setHex(edge).lerp(this.mint, aura / 160)
     if (!reduced && !low) {
       const sample = this.history[this.cursor]
       if (time - this.lastStamp >= 1 / 70) {
@@ -69,15 +69,15 @@ export class Energy {
         this.glow(s.pos.x, s.pos.y, s.pos.z - 0.7, (1.2 + arc + speed) * fade,
           fade * (0.055 + arc * 0.24 + speed * 0.07))
       }
-      const sparks = (arc > 0 ? 6 : 0) + Math.floor(momentum / 25) * 2
+      const sparks = (arc > 0 ? 6 : 0) + Math.floor(aura / 20) * 2
       for (let i = 0; i < sparks; i++) {
         const a = time * 6 + i * 2.4
         this.glow(x + Math.cos(a) * 1.55, y + Math.sin(a) * 1.25 + i % 3 * 0.33,
           z + Math.sin(a * 2), 0.16 + 0.09 * Math.cos(a), 1)
       }
     }
-    if (momentum >= 50) this.glow(x, y, z - 1, 4, 0.15)
-    if (momentum === 100) {
+    if (aura >= 50) this.glow(x, y, z - 1, 4, 0.15)
+    if (aura === 100) {
       this.color.copy(this.mint)
       this.glow(x, y, z - 0.7, reduced ? 5 : 5 + Math.sin(time * 9) * 0.5, 0.32)
     }

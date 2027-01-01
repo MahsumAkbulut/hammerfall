@@ -73,7 +73,7 @@ test('former final-world saves unlock world six once and preserve records and re
     ...defaultSave(),
     powerLevel: 35,
     incomeLevel: 35,
-    momentumLevel: 25,
+    auraLevel: 25,
     coins: 8200,
     highestUnlockedWorldLevel: 5,
     currentWorldLevel: 5,
@@ -106,7 +106,7 @@ test('maximum levels and the final record survive a save and reload', () => {
     ...defaultSave(),
     powerLevel: 100,
     incomeLevel: 100,
-    momentumLevel: 25,
+    auraLevel: 25,
     currentWorldLevel: 100,
     highestUnlockedWorldLevel: 100,
   }
@@ -186,11 +186,11 @@ test('pre-balance v1 records and checkpoint receipts for the entire campaign sti
     saved.bestDepthByLevel[level] = metres
     saved.claimedCheckpointIds.push(`${level}:1`, `${level}:2`, `${level}:3`)
   }
-  delete saved.momentumLevel
+  delete saved.auraLevel
   const loaded = new SaveService(memoryStore(JSON.stringify(saved))).load()
   delete saved.criticalLevel
   saved.version = 2
-  saved.momentumLevel = 21
+  saved.auraLevel = 21
   for (const world of worlds) saved.bestDepthByLevel[world.level] = world.metres
   assert.deepEqual(loaded, saved)
   assert.equal(resolveRound(loaded).bonus, 0)

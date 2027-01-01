@@ -6,35 +6,18 @@ import { resolvePath, resistanceAt } from '../src/core/RoundResolver.ts'
 import { flightTime, worlds } from '../src/config/worldLevels.ts'
 import { balance } from '../src/config/balance.ts'
 
-test('starter clears every route in world one, including its trap with no shield or charge', () => {
-  const first = worlds[0]
-  const power = stats(defaultSave()).power
-  const effort = first.resistance.reduce((sum, value) => sum + value, 0)
-  for (let totalRounds = 0; totalRounds < 100; totalRounds++) {
-    const save = { ...defaultSave(), totalRounds }
-    const layout = jarLayout(save)
-    // An upper bound on every possible choice sequence, even unrestricted jumps.
-    const traps = layout.filter((row) => row.includes('trap')).length
-    assert.ok(effort + balance.trapPenalty * traps <= power)
-    const worst = layout.map((row) =>
-      row.includes('trap') ? 'trap' : row.find((kind) => kind === 'coins' || kind === 'gold'),
-    )
-    assert.equal(resolvePath(save, power, worst).completed, true)
-  }
-})
-
 test('each difficulty band increases effort and hazards without reducing the reaction window below 540 ms', () => {
   const boundaries = [1, 5, 10, 20, 35, 50, 100].map((level) => worlds[level - 1])
   assert.deepEqual(
     boundaries.map((world) => world.traps),
-    [1, 1, 2, 4, 6, 8, 12],
+    [5, 7, 8, 10, 13, 17, 29],
   )
   assert.deepEqual(
     boundaries.map((world) => world.resistance.reduce((sum, hp) => sum + hp, 0)),
-    [15, 30, 66, 174, 354, 546, 1200],
+    [27, 72, 135, 260, 450, 640, 1270],
   )
   let previousDelay = 0.9
-  let previousTraps = 1
+  let previousTraps = 5
   let previousPay = 0
   for (const { level, boxes, traps } of worlds) {
     const save = { ...defaultSave(), currentWorldLevel: level }
@@ -54,12 +37,21 @@ test('each difficulty band increases effort and hazards without reducing the rea
     for (const totalRounds of [0, 1, 17, 847]) {
       const rows = jarLayout({ ...save, totalRounds })
       assert.equal(rows.flat().filter((kind) => kind === 'trap').length, traps)
-      if (level <= 10) assert.ok(rows.every((row) => row[1] !== 'trap'))
+      const power = stats({ ...save, powerLevel: 100 }).power
+      assert.equal(resolvePath(save, power, rows.map(row => row[1])).completed, false)
     }
     const result = resolveRound({ ...save, powerLevel: 100 })
     assert.ok(result.normal + result.bonus >= previousPay)
     previousPay = result.normal + result.bonus
-    if (level <= 5) assert.ok(resolveRound(save).completed)
-    if (level >= 11) assert.ok(!resolveRound(save).completed)
+    if (level === 1) assert.ok(resolveRound(save).completed)
+    if (level >= 2) assert.ok(!resolveRound(save).completed)
   }
+})
+
+test('only consecutive unshielded hits drain the entire hammer', () => {
+  const strike = (...kinds) => resolvePath(defaultSave(), 100, kinds)
+  assert.equal(strike('trap', 'trap', 'coins').broken, 2)
+  assert.ok(strike('trap', 'coins', 'trap').remaining > 0)
+  assert.ok(strike('shield', 'trap', 'trap').remaining > 0)
+  assert.equal(strike('shield', 'trap', 'trap', 'trap').remaining, 0)
 })

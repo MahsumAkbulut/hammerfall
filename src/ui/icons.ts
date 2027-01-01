@@ -12,7 +12,7 @@ const art = {
     '<g stroke="#803810" stroke-width="2.5" fill="#ffab12">' +
     [48, 40, 32, 24].map((y) => '<rect x="4" y="' + y + '" width="36" height="10" rx="5"/>').join('') +
     '<ellipse cx="22" cy="24" rx="18" ry="6" fill="#fff571"/><circle cx="41" cy="39" r="19" fill="#ffe241"/><circle cx="41" cy="39" r="14" fill="#ffae09"/></g><path d="M36 31v16m10-16v16m-10-8h10" fill="none" stroke="#fff981" stroke-width="5"/><path d="M47 1l3 8 8 3-8 3-3 8-3-8-8-3 8-3Z" fill="white"/>',
-  momentum:
+  aura:
     '<circle cx="32" cy="32" r="27" fill="#302665" stroke="#76fff1" stroke-width="5"/><path d="M14 19h12l11 13-11 13H14l11-13Zm17-5h12l15 18-15 18H31l15-18Z" fill="#65ffec" stroke="#132459" stroke-width="2"/>',
   gear: '<path fill="white" fill-rule="evenodd" d="M26 4h12l2 8 6 3 8-2 6 10-6 6v6l6 6-6 10-8-2-6 3-2 8H26l-2-8-6-3-8 2-6-10 6-6v-6l-6-6 6-10 8 2 6-3Zm6 17a11 11 0 1 0 0 22 11 11 0 1 0 0-22"/>',
   trophy:

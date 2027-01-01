@@ -155,14 +155,13 @@ export class Game {
         choices.push(kind)
         const previous = scored
         scored = resolvePath(this.save, round.power, choices)
-        this.hud.momentum(scored)
         if (scored.broken === index) {
           this.hud.stop(scored.remaining, scored.needed)
           this.audio.effect('stop')
           return scored
         }
         this.hud.power(scored.remaining, scored.shielded)
-        this.audio.impact(kind, !!scored.blockedTrap, scored.momentum >= 75)
+        this.audio.impact(kind, !!scored.blockedTrap, false)
         const world = worlds[round.world - 1]
         if (scored.broken === world.boxes - 3) {
           this.audio.effect('pickup', 1.9)
@@ -175,6 +174,7 @@ export class Game {
           kind,
           scored.blockedTrap ?? false,
           scored.normal - previous.normal + scored.laneBonus - previous.laneBonus,
+          scored.remaining,
         )
         const point = scored.checkpoints.find((p) => p.depth === scored.broken)
         if (point) this.hud.flash('+' + point.bonus + ' HC', 760)
@@ -221,7 +221,7 @@ export class Game {
         this.ready()
       }
     }
-    if (action === 'income' || action === 'power' || action === 'momentum') {
+    if (action === 'income' || action === 'power' || action === 'aura') {
       const price = cost(this.save, action)
       if (price !== null && price > this.save.coins) this.hud.shortfall(action, price - this.save.coins)
       else this.buy(upgrade(this.save, action))
@@ -236,7 +236,7 @@ export class Game {
         ? 'power'
         : next.incomeLevel !== this.save.incomeLevel
           ? 'income'
-          : 'momentum'
+          : 'aura'
     const tier = tierIndex(next.powerLevel)
     const evolved = tier !== tierIndex(this.save.powerLevel)
     this.commit(next)

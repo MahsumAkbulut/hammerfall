@@ -16,10 +16,10 @@ export function incomePercent(level: number) {
 }
 
 export function stats(save: SaveData) {
-  const { power, momentum } = balance
+  const { power, aura } = balance
   return {
     power: statValue(save.powerLevel, power),
     income: incomePercent(save.incomeLevel) / 100,
-    momentum: (momentum.start + (save.momentumLevel - 1) * momentum.step) / 100,
+    aura: (aura.start + (save.auraLevel - 1) * aura.step) / 100,
   }
 }

@@ -1,7 +1,6 @@
 import { BufferGeometry, Color, Float32BufferAttribute, Shape, ShapeGeometry, Vector2 } from 'three'
 
 type SymbolKind = 'trap' | 'charge' | 'shield'
-export type Breakability = 'safe' | 'costly' | 'danger'
 
 function polygon(points: number[][]) {
   return new Shape(points.map(([x, y]) => new Vector2(x, y)))
@@ -32,73 +31,6 @@ function layeredIcon() {
     return geometry
   }
   return { layer, finish }
-}
-
-// The symbol remains legible when the lane colour cannot be distinguished.
-// Bake the outline, fill and symbol into one shared draw per visible marker.
-export function makeIndicator(state: Breakability) {
-  const { layer, finish } = layeredIcon()
-  const ink = 0x111a36
-  const fill = { safe: 0x54f69e, costly: 0xffd644, danger: 0xff4e60 }[state]
-  function pill(radius: number) {
-    const shape = new Shape()
-    shape.absarc(0.32, 0, radius, -Math.PI / 2, Math.PI / 2, false)
-    shape.absarc(-0.32, 0, radius, Math.PI / 2, Math.PI * 1.5, false)
-    return shape
-  }
-  layer(pill(0.265), ink)
-  layer(pill(0.212), fill)
-  if (state === 'safe') {
-    layer(
-      polygon([
-        [-0.19, 0.01],
-        [-0.12, 0.079],
-        [-0.04, 0.003],
-        [0.12, 0.148],
-        [0.19, 0.08],
-        [-0.04, -0.14],
-      ]),
-      ink,
-    )
-  } else if (state === 'costly') {
-    layer(
-      polygon([
-        [-0.061, 0.16],
-        [0.061, 0.16],
-        [0.04, -0.04],
-        [-0.04, -0.04],
-      ]),
-      ink,
-    )
-    layer(
-      polygon([
-        [-0.046, -0.074],
-        [0.046, -0.074],
-        [0.046, -0.155],
-        [-0.046, -0.155],
-      ]),
-      ink,
-    )
-  } else {
-    layer(
-      polygon([
-        [-0.149, 0.084],
-        [-0.081, 0.15],
-        [0, 0.066],
-        [0.081, 0.15],
-        [0.149, 0.084],
-        [0.067, 0],
-        [0.149, -0.084],
-        [0.081, -0.15],
-        [0, -0.066],
-        [-0.081, -0.15],
-        [-0.149, -0.084],
-        [-0.067, 0],
-      ]),
-      ink,
-    )
-  }
-  return finish()
 }
 
 export function makeSymbol(kind: SymbolKind) {

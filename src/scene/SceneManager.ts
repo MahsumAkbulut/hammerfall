@@ -60,7 +60,6 @@ export class SceneManager {
     nextImpact: number
     stoppedAt?: number
     landing?: Landing
-    momentum: number
     onLand: () => void
     flip?: ReturnType<typeof planFlip>
     onImpact: (index: number, lane: number, offset: number) => RoundResult
@@ -116,7 +115,9 @@ export class SceneManager {
     this.course.setSpacing(Math.max(BOX_SPACING, height * 0.53) * (1 + (0.9 - interval) * 0.32))
   }
 
+  private aura = 0
   reset(save: SaveData, arriving = false) {
+    this.aura = Math.round(stats(save).aura * 100)
     this.arrival = arriving && !reduced.matches ? 0.56 : 0
     this.dirty = true
     this.shake = 0
@@ -144,13 +145,13 @@ export class SceneManager {
       world.checkpoints.map((c) => c.depth),
       jarLayout(save),
     )
-    this.course.setPower(stats(save).power, false, false)
+    this.course.setPower(stats(save).power, false)
     // Present the new course immediately, including before the first animation frame.
     if (!document.hidden) this.draw(performance.now(), 0)
   }
 
   evolve(tier: number, power: number, done: () => void) {
-    this.course.setPower(power, false, false)
+    this.course.setPower(power, false)
     this.transformation = new HammerEvolution(this.hammer, tier, done)
   }
 
@@ -161,7 +162,7 @@ export class SceneManager {
     done: () => void,
   ) {
     this.arrival = 0
-    this.course.setPower(power, false, false)
+    this.course.setPower(power, false)
     this.ripple.material.color.setHex(impactColor(this.tier))
     this.motion = {
       nextImpact: firstImpact,
@@ -169,7 +170,6 @@ export class SceneManager {
       hits: 0,
       lane: 0,
       onImpact,
-      momentum: 0,
       onLand,
       done,
     }
@@ -257,17 +257,16 @@ export class SceneManager {
         const hitX = motion.lane * LANE_SPACING
         this.ripple.position.set(hitX, 0.7 - row * spacing, 0)
         const result = motion.onImpact(row, motion.lane, (hitX * zoom) / (this.camera.right * 2))
-        motion.momentum = result.momentum
         if (result.broken > row) {
           this.course.breakBox(row, motion.lane, result.blockedTrap)
-          this.course.setPower(result.remaining, !!result.shielded, result.momentum >= 75, result.discount, result.carry)
+          this.course.setPower(result.remaining, false)
           motion.hits++
         } else this.course.crackBox(row, motion.lane)
         if (result.completed || result.broken === row) {
           motion.stoppedAt = motion.nextImpact
           if (result.completed) motion.landing = new Landing(reduced.matches)
         } else motion.nextImpact += flightTime(this.landscapeLevel, row)
-        this.shake = 0.78 + motion.momentum * 0.003
+        this.shake = 0.78
       }
       const stoppedFor = motion.stoppedAt === undefined ? -1 : contact ? 0 : motion.elapsed - motion.stoppedAt
       const flight = motion.landing?.sample(stoppedFor)
@@ -365,7 +364,7 @@ export class SceneManager {
     )
     this.course.update(dt, depth, this.low || reduced.matches)
     if (motion) this.energy.update(this.hammer.position, this.time, impactColor(this.tier),
-      motion.momentum, speed, arc, this.ripple.position, this.shake, this.low, reduced.matches)
+      this.aura, speed, arc, this.ripple.position, this.shake, this.low, reduced.matches)
     scrollLandscape(descent + arriving * 0.84, speed)
     this.renderer.render(this.scene, this.camera)
   }

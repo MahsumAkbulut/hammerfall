@@ -1,4 +1,3 @@
-import { balance } from '../config/balance.ts'
 import { worlds } from '../config/worldLevels.ts'
 import type { SaveData } from './GameState.ts'
 
@@ -9,17 +8,20 @@ const safe: JarKind[] = ['empty', 'shield', 'charge', 'empty']
 export function jarLayout(save: SaveData): JarKind[][] {
   const world = worlds[save.currentWorldLevel - 1]
   const tutorial = world.level === 1 && save.totalRounds === 0
-  // The scene and resolver can rebuild the same layout independently.
+  // The scene and resolver can rebuild the same layout without touching the critical roll.
   let seed = Math.imul(save.totalRounds, 2654435761) ^ world.level
   function next() {
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
     return seed / 2 ** 32
   }
 
-  // Shuffle an exact budget of trap rows. The tutorial already places its one trap.
-  const specials: JarKind[] = []
-  for (let row = tutorial ? 2 : 0; row < world.boxes; row++) {
-    specials.push(row < world.traps ? 'trap' : safe[row % safe.length])
+  // Three center traps defeat even a shielded strike before the finish.
+  const start = 2 + Math.floor(next() * (world.boxes - 5))
+  const specials: JarKind[] = ['shield', 'charge', 'empty']
+  for (let i = 3; i < world.traps - Number(tutorial); i++) specials.push('trap')
+  const fixedRows = tutorial ? 5 : 4
+  while (specials.length < world.boxes - fixedRows) {
+    specials.push(safe[Math.floor(next() * safe.length)])
   }
   for (let i = specials.length - 1; i > 0; i--) {
     const j = Math.floor(next() * (i + 1))
@@ -27,21 +29,15 @@ export function jarLayout(save: SaveData): JarKind[][] {
   }
 
   return Array.from({ length: world.boxes }, (_, row): JarKind[] => {
-    if (tutorial && row === 0) return ['gold', 'coins', 'trap']
+    if (row === 0) return ['gold', 'coins', tutorial ? 'trap' : 'empty']
     if (tutorial && row === 1) return ['empty', 'charge', 'gold']
-
-    // Every later row pays in the center or on both sides, always within a single step.
-    const special = specials.pop()!
-    const canCenter = special !== 'trap' || world.level > balance.campaign.centerTrapAfter
-    const lanes: JarKind[] = ['gold', 'coins', special]
-    if (row > 0 && canCenter && next() < 0.55) {
-      lanes[1] = special
-      lanes[2] = 'coins'
-    } else if (row > 0 && next() < 0.5) {
-      const other = safe[Math.floor(next() * safe.length)]
-      lanes[0] = other === special ? 'coins' : other
-      if (next() < 0.5) lanes[1] = 'gold'
+    if (row >= start && row < start + 3) {
+      return next() < 0.5 ? ['gold', 'trap', 'coins'] : ['coins', 'trap', 'gold']
     }
+
+    // A paying jar is always reachable with one move.
+    const special = specials.pop()!
+    const lanes: JarKind[] = next() < 0.45 ? ['gold', special, 'coins'] : ['gold', 'coins', special]
     return next() < 0.5 ? lanes : lanes.reverse()
   })
 }

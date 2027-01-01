@@ -3,7 +3,7 @@ export interface SaveData {
   coins: number
   powerLevel: number
   incomeLevel: number
-  momentumLevel: number
+  auraLevel: number
   totalRounds: number
   totalGlassBroken: number
   currentWorldLevel: number
@@ -23,7 +23,7 @@ export function defaultSave(): SaveData {
     coins: 0,
     powerLevel: 1,
     incomeLevel: 1,
-    momentumLevel: 1,
+    auraLevel: 1,
     totalRounds: 0,
     totalGlassBroken: 0,
     currentWorldLevel: 1,

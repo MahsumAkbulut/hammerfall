@@ -6,7 +6,7 @@ export function cost(save: SaveData, key: UpgradeKey): number | null {
   if (!Number.isInteger(level) || level < 1 || level >= limits[key]) return null
   const { baseCost, growth } = balance.upgrades[key]
   // Start with exponential prices, then grow with the product of power and income.
-  const pivot = key === 'momentum' ? limits.momentum : balance.quadraticPricingLevel
+  const pivot = key === 'aura' ? limits.aura : balance.quadraticPricingLevel
   if (level <= pivot) return Math.ceil(baseCost * growth ** (level - 1))
   return Math.ceil(baseCost * growth ** (pivot - 1) * (level / pivot) ** 2)
 }

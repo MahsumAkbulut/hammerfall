@@ -127,29 +127,7 @@ test('all six styles share a rectangular shell, with distinct tints and three sp
   assert.equal(symbols.size, 3)
 })
 
-test('independent markers warn before a hit and never recolour the glass', () => {
-  const scene = new Scene()
-  const course = new GlassCourse(scene)
-  course.reset(1, [], [4, 8, 12], [['coins', 'charge', 'trap']])
-  const row = scene.children.filter((node) => node.isGroup && node.visible && node.position.y === 0)
-  const indicators = row.map((box) => box.getObjectByName('breakability'))
-  const glass = () =>
-    row.map((box) => box.children.find((node) => node.material?.isShaderMaterial).material.uuid)
-  const materials = glass()
-  const states = () => indicators.map((node) => node.userData.state)
-  const cost = resistanceAt(1, 0)
-  assert.ok(indicators.every((node) => node.visible && node.position.y < -1))
-  course.setPower(cost, false, false)
-  assert.deepEqual(states(), ['costly', 'safe', 'danger'])
-  assert.equal(new Set(indicators.map((node) => node.geometry)).size, 3)
-  course.setPower(3 * cost, true, true)
-  assert.deepEqual(states(), ['safe', 'safe', 'safe'])
-  course.setPower(0, true, false)
-  assert.deepEqual(states(), ['danger', 'danger', 'danger'])
-  assert.deepEqual(glass(), materials)
-})
-
-test('fastest world keeps upcoming markers current across recycled rows and removes impact cracks', () => {
+test('fastest world has no under-glass marks across recycled rows and removes impact cracks', () => {
   const scene = new Scene()
   const course = new GlassCourse(scene)
   const world = worlds.at(-1)
@@ -160,16 +138,13 @@ test('fastest world keeps upcoming markers current across recycled rows and remo
   )
   const boxes = scene.children.filter((node) => node.isGroup)
   for (let index = 0; index < world.boxes; index++) {
-    course.setPower(resistanceAt(world.level, index), false, false)
+    course.setPower(resistanceAt(world.level, index), false)
     const row = boxes.filter((box) => box.visible && box.position.y === -index * course.spacing)
     assert.equal(row.length, 3)
     for (const box of row) {
-      const marker = box.getObjectByName('breakability')
-      assert.ok(marker.visible)
-      assert.equal(marker.userData.state, 'costly')
+      assert.equal(box.getObjectByName("breakability"), undefined)
     }
     course.breakBox(index)
-    assert.ok(row.every((box) => !box.getObjectByName('breakability').visible))
     course.update(0.03, index, false)
     const cracked = scene.children.find((node) => node.material?.isShaderMaterial && node.visible)
     assert.ok(cracked)
@@ -184,7 +159,7 @@ test('a stopped strike leaves a wider fracture when more power reaches the same 
   const course = new GlassCourse(scene)
   function extent(ratio) {
     course.reset(1, [], [4, 8, 12])
-    course.setPower(ratio * resistanceAt(1, 0), false, false)
+    course.setPower(ratio * resistanceAt(1, 0), false)
     course.crackBox(0, 0)
     course.update(0.2, 0, false)
     const center = scene.children.find(

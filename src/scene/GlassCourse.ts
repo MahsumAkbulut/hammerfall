@@ -19,25 +19,14 @@ import {
 } from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { Effects } from './Effects.ts'
-import { makeIndicator, makeSymbol, type Breakability } from './JarArt.ts'
+import { makeSymbol } from './JarArt.ts'
 import type { JarKind } from '../core/Lanes.ts'
-import { hitCost, resistanceAt } from '../core/RoundResolver.ts'
+import { resistanceAt } from '../core/RoundResolver.ts'
 import { balance } from '../config/balance.ts'
 
 export const BOX_SPACING = 8.15
 export const LANE_SPACING = 3.85
 const glassTints = [0x02cafa, 0x00d8e6, 0x009dfd, 0x06e1ff, 0x11bbef]
-
-function breakability(
-  kind: JarKind,
-  resistance: number,
-  power: number,
-  shielded: boolean,
-): Breakability {
-  if (power < resistance || (kind === 'trap' && !shielded)) return 'danger'
-  const consumed = kind === 'charge' ? resistance - balance.chargePower : resistance
-  return consumed >= power * 0.4 ? 'costly' : 'safe'
-}
 
 // Bake the rim, inset face and embossing into a single instanced geometry.
 function makeCoin() {
@@ -346,11 +335,6 @@ export class GlassCourse {
   private readonly coin = makeCoin()
   private readonly cracks = makeCracks()
   private readonly fractured = new Mesh(this.shell, this.styles.coins.front)
-  private readonly indicators = {
-    safe: makeIndicator('safe'),
-    costly: makeIndicator('costly'),
-    danger: makeIndicator('danger'),
-  }
   private readonly surfaces = Object.values(this.styles).map((style) => style.front)
   private readonly gold = new MeshBasicMaterial({ vertexColors: true })
   private readonly medals = [0xff9747, 0xd5edff, 0xffdf2f].map(
@@ -372,16 +356,12 @@ export class GlassCourse {
     back: Mesh
     coins: InstancedMesh
     symbol: Mesh
-    indicator: Mesh
   }[][] = []
   private readonly effects: Effects
   private elapsed = 0
   private world = 1
   private power = 0
-  private shielded = false
-  private discount = 0
-  private carry = 0
-  private energized = false
+  private critical = false
   private crackAge = 0
   private crackExtent = 1
   private broken: number[] = []
@@ -411,19 +391,13 @@ export class GlassCourse {
           symbol.scale.set(1.02, 0.66, 1)
           symbol.position.z = 0.88
           this.symbols.push(symbol)
-          const indicator = new Mesh(this.indicators.safe, this.gold)
-          indicator.name = 'breakability'
-          indicator.position.y = -1.32
-          indicator.rotation.set(-0.31, 0.1, 0)
-          indicator.scale.x = 1.36
-          indicator.visible = false
-          box.add(front, back, coins, symbol, indicator)
+          box.add(front, back, coins, symbol)
           box.rotation.y = -0.1
           box.scale.set(0.735, 1, 0.72)
           box.position.x = lane * LANE_SPACING
           box.visible = false
           scene.add(box)
-          return { box, front, back, coins, symbol, indicator }
+          return { box, front, back, coins, symbol }
         }),
       )
     }
@@ -449,38 +423,16 @@ export class GlassCourse {
     if (this.first >= 0) this.placeRows(this.first)
   }
 
-  setPower(power: number, shielded: boolean, energized: boolean, discount = 0, carry = 0) {
-    this.discount = discount
-    this.carry = carry
+  setPower(power: number, critical: boolean) {
     this.power = power
-    this.shielded = shielded
-    this.energized = energized
-    this.updateIndicators()
+    this.critical = critical
   }
 
-  private updateIndicators() {
-    if (this.first < 0) return
-    for (let index = this.first; index < this.first + this.rows.length; index++) {
-      const active = index >= this.broken.length && index < this.total
-      const resistance = active ? hitCost(resistanceAt(this.world, index), this.discount, this.carry) : 0
-      const row = this.rows[index % this.rows.length]
-      for (let column = 0; column < row.length; column++) {
-        const indicator = row[column].indicator
-        indicator.visible = active
-        if (!active) continue
-        const kind = this.layout[index]?.[column] ?? 'coins'
-        const state = breakability(kind, resistance, this.power, this.shielded)
-        indicator.geometry = this.indicators[state]
-        indicator.userData.state = state
-      }
-    }
-  }
 
   reset(world: number, claimedDepths: number[], checkpoints: number[], layout: JarKind[][] = []) {
     this.world = world
     this.power = balance.power.start
-    this.discount = this.carry = 0
-    this.energized = this.shielded = false
+    this.critical = false
     this.total = checkpoints.at(-1) ?? 12
     this.checkpoints = checkpoints
     this.claimed = claimedDepths
@@ -546,7 +498,6 @@ export class GlassCourse {
         row[1].box.add(marker.group)
       }
     }
-    this.updateIndicators()
   }
 
   breakBox(index: number, lane = 0, blocked = false) {
@@ -562,7 +513,7 @@ export class GlassCourse {
     this.fractured.add(this.cracks)
     this.crackAge = 0
     const resistance = resistanceAt(this.world, index)
-    this.crackExtent = this.energized
+    this.crackExtent = this.critical
       ? 1
       : 0.74 + 0.26 * Math.min(1, resistance / Math.max(1, this.power))
     this.markers[this.checkpoints.indexOf(index + 1)]?.group.removeFromParent()
@@ -573,11 +524,10 @@ export class GlassCourse {
       this.low,
       kind,
       blocked,
-      this.energized,
+      this.critical,
       index + 1 === this.total,
     )
     this.broken.push(lane)
-    for (const slot of this.rows[index % this.rows.length]) slot.indicator.visible = false
   }
 
   crackBox(index: number, lane: number) {

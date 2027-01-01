@@ -60,3 +60,6 @@ Kullanıcının ikinci tasarım isteği doğrultusunda aşağıdaki değişiklik
 - Kayıt sürümü 2 aynı depolama anahtarını kullanır. Eski Critical seviyesi aynı fiyat ve sınırla devralınır. Eski rekorlar önceki sıra oranına göre metreye dönüşür.
 - Bölüm numarasının bir eksiği n için hedef mesafe 12 + 3n + 0,0705n² metredir. Sıra sayısı, direnç ve süre ayrı ayarlanır. Son üç sıraya girişte ses ve yazı gösterilir.
 - Takla o anki açıdan devam eder. Yatay konumdan bağımsız dönüş ve yay, çarpışmadan önce biter. Azaltılmış harekette aynı şerit ve tur hesabı korunur.
+
+### GitHub Pages denge güncellemesi
+12–1000 metre ve 12–54 sıra korunur. 5–29 tuzak bulunur. İki ardışık kalkansız tuzak gücü tüketir. Momentum yatırımı görsel Aura seviyesine aktarılır. Her beş bölümde gösterge çekici, her beş Aura yükseltmesinde kıvılcım sayısı değişir. Cam altı işaretler kaldırılır.

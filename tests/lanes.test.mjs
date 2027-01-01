@@ -82,7 +82,6 @@ test('a shield blocks one trap, empty jars still cost power and count toward cap
   assert.equal(result.broken, 4)
   assert.equal(result.normal, 0)
   assert.equal(result.bonus, 10)
-  assert.equal(result.momentum, 0)
   assert.equal(result.power, 80)
 })
 
