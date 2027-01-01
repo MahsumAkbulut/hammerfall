@@ -20,7 +20,6 @@ export const en = {
   backToMenu: 'Back to menu',
   watchUpgrade: '▶ Watch ad +1',
   test: 'Test',
-  leftToday: 'left today',
   hammers: 'Hammers',
   signals:
     'Two consecutive unshielded traps drain all power. The hammer icon changes every 5 stages.',
@@ -47,7 +46,14 @@ export const en = {
   rare: {gem:'+1 ◆', magnet:'Magnet · 4', bomb:'Blast', ice:'Ice · 3', rainbow:'Rainbow', vault:'Vault', heart:'Rescue'},
   boosts: 'Boosts',
   boostNames: {shield:'Shield', power:'+20% power', rush:'+50% coins', magnet:'Magnet · 8 rows', slow:'Slow · 6 rows'},
-  oneRun: 'One boost for this run. Select to start.',
+  oneRun: 'Choose one boost for this run only. Tap a price or TEST to start.',
+  boostInfo: {
+    shield: 'Block one trap.',
+    power: 'Start with extra power.',
+    rush: 'Earn more normal coins.',
+    magnet: 'Collect bonus coins per row.',
+    slow: '35% more time between hits.',
+  },
   revive: 'Continue with 30% extra power and a shield?',
   bank: 'Collect & finish',
   noAd: 'Ad unavailable or skipped',

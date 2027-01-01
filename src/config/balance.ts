@@ -44,7 +44,6 @@ export const limits = {
 
 export const boosts = ['shield', 'power', 'rush', 'magnet', 'slow'] as const
 export type Boost = typeof boosts[number]
-export const adLimits = { power: 3, income: 2, wings: 3 }
 export const specialGlass = ['gem','magnet','bomb','ice','rainbow','vault','heart'] as const
 export const boostPrice = (world: number) => 25 + world * 8
 export const doubleRows = (world: number) => Math.floor(world / 20)

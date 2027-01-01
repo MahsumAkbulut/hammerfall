@@ -1096,3 +1096,6 @@ dialog button[data-action="double"],dialog button[data-action="triple"],dialog b
   font-size: .72em;
   color: #ffe780;
 }
+.boost-row b { flex: 1 0 100%; text-align: left }
+.boost-row small { display: block; font: 500 .8rem/1.4 system-ui; color: #d7e8ff; text-transform: none }
+.boost-row button { flex: 1 }

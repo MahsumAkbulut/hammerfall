@@ -24,11 +24,6 @@ function migrate(raw: Record<string, unknown>): SaveData {
   if (typeof raw.chestAd === "string") save.chestAd = raw.chestAd
   save.coins = integer(raw.coins)
   if (integer(raw.gems)) save.gems = integer(raw.gems)
-  if (typeof raw.adDay === "string" && isRecord(raw.adUses)) {
-    save.adDay = raw.adDay
-    save.adUses = {}
-    for (const k of ["income","power","wings"] as const) if (integer(raw.adUses[k])) save.adUses[k] = integer(raw.adUses[k])
-  }
   save.powerLevel = integer(raw.powerLevel, 1, limits.power)
   save.incomeLevel = integer(raw.incomeLevel, 1, limits.income)
   const legacyWings = integer(raw.auraLevel ?? raw.momentumLevel ?? raw.criticalLevel, 1, 25)

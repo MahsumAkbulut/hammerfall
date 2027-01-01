@@ -5,7 +5,7 @@ import { resolvePath, payout } from '../src/core/RoundResolver.ts'
 import { RewardService } from '../src/services/RewardService.ts'
 import { SaveService } from '../src/services/SaveService.ts'
 import { jarLayout } from '../src/core/Lanes.ts'
-import { adLimits, glassValues, specialGlass } from '../src/config/balance.ts'
+import { glassValues, specialGlass } from '../src/config/balance.ts'
 
 const fresh = defaultSave()
 const ads = () => new RewardService({ supportsAds: true, showRewardedAd: async () => 'completed' })
@@ -23,14 +23,15 @@ test('wings are cheapest and give power, stronger charges, protection and final 
   assert.deepEqual(glassValues(100,100,100), {gold:42,charge:108,trap:72})
 })
 
-test('test rewards observe per-card limits across reloads', async () => {
-  let raw
+test('test upgrades have no daily cap across reloads', async () => {
+  let raw = JSON.stringify({...fresh, adDay: new Date().toISOString().slice(0,10), adUses: {power:3,income:2,wings:3}})
   const service = new SaveService({getItem: () => raw, setItem: (_, value) => raw = value})
-  for (const [key, limit] of Object.entries(adLimits)) {
+  for (const key of ['power', 'income', 'wings']) {
+    const limit = 10
     for (let i = 0; i < limit; i++) service.write(await ads().freeUpgrade(service.load(),key))
     const save = service.load()
     assert.equal(save[key + 'Level'],1 + limit)
-    assert.equal(await ads().freeUpgrade(save,key),save)
+    assert.equal((await ads().freeUpgrade(save,key))[key+'Level'],12)
   }
 })
 

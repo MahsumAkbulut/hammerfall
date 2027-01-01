@@ -9,12 +9,6 @@ import {
 import type { PlatformAdapter } from '../platform/PlatformAdapter.ts'
 
 import { payout } from '../core/RoundResolver.ts'
-import { adLimits } from '../config/balance.ts'
-
-const today = () => new Date().toISOString().slice(0, 10)
-export function remainingAds(save: SaveData, key: UpgradeKey) {
-  return adLimits[key] - (save.adDay === today() ? save.adUses?.[key] ?? 0 : 0)
-}
 
 export class RewardService {
   private readonly adapter: PlatformAdapter
@@ -56,12 +50,8 @@ export class RewardService {
   }
 
   async freeUpgrade(save: SaveData, key: UpgradeKey): Promise<SaveData> {
-    if (cost(save, key) === null || remainingAds(save, key) <= 0) return save
-    return this.request(`upgrade-${key}`, save, () => {
-      const adDay = today()
-      const uses = save.adDay === adDay ? save.adUses : {}
-      return { ...upgrade(save, key, true), adDay, adUses: { ...uses, [key]: (uses?.[key] ?? 0) + 1 } }
-    })
+    if (cost(save, key) === null) return save
+    return this.request(`upgrade-${key}`, save, () => upgrade(save, key, true))
   }
 
   private async request(placement: string, save: SaveData, grant: () => SaveData) {

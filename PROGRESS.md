@@ -125,3 +125,6 @@ Power 781.951 HC, Income 2.300.554 HC, Wings 571.137 HC toplam yükseltme maliye
 
 ### Yükseltme kartları
 Altın yetersizse ve test hakkı varsa tüm kart +1 teklifini açar. 360×740 Chromium önizlemesinde sıfır ve 54 HC ile kartlar ve başarısız turdan Back to menu akışı doğrulandı. npm test ve npm run build geçti.
+
+### Teklif sınırları
+Eski sayaçlar yok sayılıyor. 14 test dosyası ve üretim derlemesi geçti. Chromium mobil önizlemede her kart beş kez yükseltildi ve Boost açıklamaları doğrulandı.

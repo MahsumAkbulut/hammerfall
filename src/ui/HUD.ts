@@ -6,7 +6,6 @@ import { metresAt } from '../config/worldLevels'
 import './collection.css'
 import './victory.css'
 import { evolution, tiers, tierIndex, unlockLevel, upgradesPerTier, upgradeStep } from '../config/hammerTiers'
-import { remainingAds } from '../services/RewardService'
 import { payout } from '../core/RoundResolver'
 import { boosts, boostPrice, glassValues } from '../config/balance'
 import type { JarKind } from '../core/Lanes'
@@ -123,11 +122,10 @@ export class HUD {
     get('section').innerHTML = keys
       .map((key) => {
         const price = cost(save, key)
-        const uses = this.ads ? remainingAds(save, key) : 0
-        const offer = price !== null && price > save.coins && uses > 0
+        const offer = price !== null && price > save.coins && this.ads
         const attribute =
           offer
-            ? `class="reward-card" title="${t.watchUpgrade} · ${uses} ${t.leftToday}"`
+            ? `class="reward-card" title="${t.watchUpgrade} · ${t.test}"`
             : price === null
             ? 'disabled'
             : price > save.coins
@@ -142,7 +140,7 @@ export class HUD {
           <span class="stat">${value}</span>
           ${progress(upgradeStep(save[`${key}Level`]), 'class="steps"')}
           <strong>${offer
-            ? `<span>${t.watchUpgrade}</span><small>${t.test} · ${uses} ${t.leftToday}</small>`
+            ? `<span>${t.watchUpgrade}</span><small>${t.test}</small>`
             : price === null ? t.max : coin + format(price)}</strong>
         </button>
       </div>`
@@ -295,7 +293,7 @@ export class HUD {
   boosts(save: SaveData) {
     const price = boostPrice(save.currentWorldLevel)
     this.menu(t.boosts, `<p>${t.oneRun}</p><div>${format(save.coins)} HC · ◆ ${save.gems ?? 0}</div>` +
-      boosts.map(key => `<div class="boost-row"><b>${t.boostNames[key]}</b>
+      boosts.map(key => `<div class="boost-row"><b>${t.boostNames[key]}<small>${t.boostInfo[key]}</small></b>
         <button data-action="buy-${key}" ${save.coins < price ? 'disabled' : ''}>${price} HC</button>
         ${save.gems ? `<button data-action="gem-${key}">◆ 1</button>` : ''}
         ${this.ads ? `<button data-action="watch-${key}">${t.ad}</button>` : ''}</div>`).join(''))
