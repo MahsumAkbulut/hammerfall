@@ -123,8 +123,12 @@ export class HUD {
     get('section').innerHTML = keys
       .map((key) => {
         const price = cost(save, key)
+        const uses = this.ads ? remainingAds(save, key) : 0
+        const offer = price !== null && price > save.coins && uses > 0
         const attribute =
-          price === null
+          offer
+            ? `class="reward-card" title="${t.watchUpgrade} · ${uses} ${t.leftToday}"`
+            : price === null
             ? 'disabled'
             : price > save.coins
               ? `data-short title="${t.shortfall} · ${format(price - save.coins)}"`
@@ -133,13 +137,14 @@ export class HUD {
           ? price === null ? t.finalTier : t.nextHammer + ' · ' + t.lv + unlockLevel(tierIndex(save.wingsLevel) + 1)
           : stat(save, key) + (price !== null ? ' → ' + stat(upgrade(save, key, true), key) : '')
         return `<div class="upgrade ${key}">
-        <button data-action="${key}" ${attribute}>
+        <button data-action="${offer ? 'ad-' + key : key}" ${attribute}>
           ${key === 'wings' ? wingArt(save.wingsLevel) : icon(key)}<span class="name">${t[key]} <small>${t.lv}${save[`${key}Level`]}</small></span>
           <span class="stat">${value}</span>
           ${progress(upgradeStep(save[`${key}Level`]), 'class="steps"')}
-          <strong>${price === null ? t.max : coin + format(price)}</strong>
+          <strong>${offer
+            ? `<span>${t.watchUpgrade}</span><small>${t.test} · ${uses} ${t.leftToday}</small>`
+            : price === null ? t.max : coin + format(price)}</strong>
         </button>
-        ${this.ads && price !== null && remainingAds(save, key) > 0 ? `<button data-action="ad-${key}">${t.ad} +1 (${remainingAds(save,key)})</button>` : ''}
       </div>`
       })
       .join('')
@@ -390,7 +395,7 @@ export class HUD {
         ? `${t.next} · ${save.currentWorldLevel}`
         : r.completed
           ? t.continue
-          : t.upgrades,
+          : t.backToMenu,
     )
     if (r.completed) {
       const prize = document.createElement('div')

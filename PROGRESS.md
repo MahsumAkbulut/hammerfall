@@ -122,3 +122,6 @@ Sağ şeritteki dar görünüm ve geç komutların tek kareye sıkışması düz
 
 ### Ekonomi, camlar ve yerel ödül testi
 Power 781.951 HC, Income 2.300.554 HC, Wings 571.137 HC toplam yükseltme maliyetine sahip. Reklamsız kampanya, günlük test sınırları, kayıt aktarımı, çift tuzakların geçilebilirliği, sandık sırası ve tekrar ödeme kontrolleri otomatik testlerde yer alıyor. Chromium WebGL mobil önizlemesinde yükseltme, güçlendirici, devam, 2× ve 5. bölüm 3× sandık kontrol edildi. Fiziksel telefon, gerçek reklam, platform hesabı ve harici analitik kapsam dışı.
+
+### Yükseltme kartları
+Altın yetersizse ve test hakkı varsa tüm kart +1 teklifini açar. 360×740 Chromium önizlemesinde sıfır ve 54 HC ile kartlar ve başarısız turdan Back to menu akışı doğrulandı. npm test ve npm run build geçti.

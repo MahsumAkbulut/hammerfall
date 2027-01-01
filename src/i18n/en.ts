@@ -17,7 +17,10 @@ export const en = {
   shortfall: 'More coins needed',
   required: 'Power needed',
   retry: 'Retry',
-  upgrades: 'Upgrades',
+  backToMenu: 'Back to menu',
+  watchUpgrade: '▶ Watch ad +1',
+  test: 'Test',
+  leftToday: 'left today',
   hammers: 'Hammers',
   signals:
     'Two consecutive unshielded traps drain all power. The hammer icon changes every 5 stages.',

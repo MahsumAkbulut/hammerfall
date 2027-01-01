@@ -1070,7 +1070,7 @@ input {
 .boost-row button:disabled { opacity:.5 }
 .chain { color:#ffde59; font-size:.86rem; text-shadow:0 1px #151335 }
 .extras { color:#ffde59; font-size:.95rem; margin:.4rem auto }
-.upgrade button[data-action^="ad-"],dialog button[data-action="double"] {
+dialog button[data-action="double"] {
   width:100%; background:linear-gradient(#53459e,#272050); color:#ffe999;
   margin-top:.4rem; font-size:.84rem; border:1px solid #938be6;
   border-radius:.55rem; min-height:2rem; text-shadow:0 2px #171731
@@ -1081,4 +1081,18 @@ dialog button[data-action="double"],dialog button[data-action="triple"],dialog b
 @media (max-height:690px) {
   #controls { gap:.55rem }
   #tutorial { top:55% }
+}
+
+.upgrade button.reward-card:enabled strong {
+  background: linear-gradient(#6844cb, #37237d);
+  flex-direction: column;
+  gap: .12rem;
+  line-height: 1;
+  font-size: min(.92rem, 3.55vw);
+  text-shadow: 0 1px 2px #1c0d51;
+  box-shadow: inset 0 1px #b995ff, 0 2px #241657;
+}
+.reward-card strong small {
+  font-size: .72em;
+  color: #ffe780;
 }
