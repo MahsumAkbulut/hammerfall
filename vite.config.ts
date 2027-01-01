@@ -1,7 +1,7 @@
 import { defineConfig } from 'vite'
 
-export default defineConfig({
-  base: './',
+export default defineConfig(({ command, isPreview }) => ({
+  base: command === 'build' || isPreview ? '/hammerfall/' : '/',
   build: {
     rolldownOptions: {
       output: {
@@ -14,4 +14,4 @@ export default defineConfig({
       },
     },
   },
-})
+}))
