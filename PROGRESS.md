@@ -139,3 +139,5 @@ Para camlarına altın köşeler, boş cama sedefli yansımalar eklendi. Kalkan 
 ## Boosts kaldırıldı
 
 Tur öncesi takviye seçenekleri kaldırıldı. Camlar, kalıcı geliştirmeler ve kayıtlı elmaslar korundu. Derleme, 14 test dosyası ve mobil Chromium başlatma kontrolü geçti.
+
+SVG stüdyo logosu, parıltı, yükleme şeridi ve menüye geçiş eklendi. Mobil Chromium testi için sahne başlatma sırası düzeltildi.

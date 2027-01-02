@@ -88,3 +88,5 @@ Kart testlerinin günlük sınırı kaldırıldı. Altın yetersizken her onay b
 Cam kaplamaları mevcut malzemelerde çiziliyor. Kalkan ve darbe için iki nesne yeniden kullanılıyor. Diğer özel camların açılma seviyeleri korundu.
 
 Tur öncesi Boosts menüsü ve bonusları kapsamdan çıkarıldı.
+
+maraplaygames açılışı sayfa yüklemesinde bir kez gösterilir. Azaltılmış hareket seçeneğinde bekleme yoktur.

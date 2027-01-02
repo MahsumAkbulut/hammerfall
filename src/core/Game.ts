@@ -74,6 +74,7 @@ export class Game {
       else if (action) this.act(action)
     })
     document.addEventListener('keydown', (event) => {
+      if (document.getElementById("intro")) return
       if (
         this.phase === 'STRIKING' &&
         ['ArrowLeft', 'ArrowRight', 'KeyA', 'KeyD'].includes(event.code)

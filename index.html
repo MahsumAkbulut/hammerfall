@@ -8,6 +8,38 @@
     <title>Hammer Fall</title>
   </head>
   <body>
+    <div id="intro" role="status" aria-label="maraplaygames">
+      <svg viewBox="0 0 240 162" aria-hidden="true">
+        <defs>
+          <linearGradient id="aqua" x2="0" y2="1">
+            <stop stop-color="#baffff"/><stop offset=".18" stop-color="#00fff9"/>
+            <stop offset="1" stop-color="#009aff"/>
+          </linearGradient>
+          <linearGradient id="sun" x2="0" y2="1">
+            <stop stop-color="#fff065"/><stop offset=".45" stop-color="#ffb000"/>
+            <stop offset="1" stop-color="#ff5000"/>
+          </linearGradient>
+          <path id="letter" d="M28 130 58 22H92L120 53 148 22H182L212 130H169L158 82 120 115 82 82 71 130Z"/>
+          <path id="spark" d="M0-13Q1-1 10 0Q1 1 0 13Q-1 1-10 0Q-1-1 0-13"/>
+        </defs>
+        <g stroke-linejoin="round">
+          <use href="#letter" y="9" fill="#0033a9" stroke="#040b45" stroke-width="14"/>
+          <use href="#letter" fill="url(#aqua)" stroke="#07134d" stroke-width="12"/>
+          <use href="#letter" fill="url(#aqua)" stroke="#85ffff" stroke-width="3"/>
+          <path d="M31 127 59 24H91L119 55 88 32H65Z M121 55 149 24H181L187 46 176 32H152Z" fill="white"/>
+          <g class="triangle">
+            <path d="M99 88Q99 75 110 81L155 107Q166 114 155 121L110 147Q99 153 99 140Z" fill="url(#sun)" stroke="#080c46" stroke-width="9"/>
+            <path d="M106 128V89L144 111 110 97Z" fill="#fff6ad"/>
+          </g>
+        </g>
+        <g fill="white" class="glints">
+          <use href="#spark" x="61" y="23"/><use href="#spark" x="180" y="23"/>
+          <use href="#spark" x="222" y="74" fill="#80ffff"/><use href="#spark" x="18" y="85" fill="#bf90ff"/>
+        </g>
+      </svg>
+      <div>mara<span>play</span><span>games</span></div>
+      <i></i>
+    </div>
     <canvas id="sky"></canvas>
     <canvas id="play"></canvas>
     <main></main>
