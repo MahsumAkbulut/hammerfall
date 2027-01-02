@@ -147,3 +147,5 @@ Ayrı Vite modu, SDK yaşam döngüsü ve kayıt bağlantısı, reklamsız menü
 ## Platforma özgü reklamlar
 
 YouTube paketinde SDK ödüllü reklam desteği varsa altı ödül etkin. Yerel demo test akışı korundu. 15 test dosyası ve iki derleme geçti. Chromium SDK taklidinde iptal yükseltme vermedi, başarılı işlem 200 altını korudu. Gerçek reklam erişimi doğrulanmadı.
+
+SVG stüdyo logosu, parıltı, yükleme şeridi ve menüye geçiş eklendi. Mobil Chromium testi için sahne başlatma sırası düzeltildi.

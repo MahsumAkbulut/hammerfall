@@ -91,6 +91,7 @@ export class Game {
     })
     document.addEventListener('keydown', (event) => {
       if (this.platform.paused) return
+      if (document.getElementById("intro")) return
       if (
         this.phase === 'STRIKING' &&
         ['ArrowLeft', 'ArrowRight', 'KeyA', 'KeyD'].includes(event.code)
